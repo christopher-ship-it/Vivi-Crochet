@@ -5,6 +5,7 @@ import type {
   LiveBookingStatus,
   LiveSlotType,
 } from '../types';
+import { PlatformIcons } from './PlatformIcons';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 const MAX_VISIBLE_NAMES = 4;
@@ -205,7 +206,7 @@ function SlotCard({
                   <span className="slot-card__avatar" aria-hidden>
                     {fullName.charAt(0).toUpperCase()}
                   </span>
-                  <span className="slot-card__name">{fullName}</span>
+                  <span className="slot-card__name"><PlatformIcons phone={booking.customerPhone} email={booking.customerEmail} />{fullName}</span>
                   <span
                     className={`slot-card__status slot-card__status--${statusKey}`}
                     aria-label={String(booking.status)}

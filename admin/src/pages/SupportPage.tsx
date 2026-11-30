@@ -7,6 +7,7 @@ import {
   type AdminSupportInquiry,
 } from '../api/support';
 import { formatDate } from '../utils/format';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 const MUTED = 'var(--muted, #7a6d72)';
 
@@ -147,7 +148,7 @@ export function SupportPage() {
                 const hasUnread = thread.some((m) => !m.isRead);
                 return (
                   <tr key={latest.customerId} className={hasUnread ? 'data-table__row--unread' : undefined}>
-                    <td style={{ fontWeight: 600 }}>{latest.customerName || '—'}</td>
+                    <td style={{ fontWeight: 600 }}><PlatformIcons phone={latest.phoneNumber} email={latest.email} />{latest.customerName || '—'}</td>
                     <td>
                       <div>{latest.phoneNumber || '—'}</div>
                       <div style={{ color: MUTED, fontSize: 13 }}>{latest.email || ''}</div>
@@ -188,7 +189,7 @@ export function SupportPage() {
           >
             <div className="modal__header">
               <div>
-                <h2 className="modal__title">{openThread[0].customerName || 'Customer'}</h2>
+                <h2 className="modal__title"><PlatformIcons phone={openThread[0].phoneNumber} email={openThread[0].email} />{openThread[0].customerName || 'Customer'}</h2>
                 <div style={{ color: MUTED, fontSize: 13 }}>
                   {[openThread[0].phoneNumber, openThread[0].email].filter(Boolean).join(' · ')}
                 </div>

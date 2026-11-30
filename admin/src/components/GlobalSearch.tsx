@@ -5,6 +5,7 @@ import { listCourses } from '../api/courses';
 import { listProducts } from '../api/products';
 import type { AdminOrderListItem, Course, Product } from '../types';
 import { formatInr } from '../utils/format';
+import { PlatformIcons } from './PlatformIcons';
 
 const MIN_QUERY_LENGTH = 2;
 const MAX_RESULTS_PER_GROUP = 6;
@@ -203,7 +204,7 @@ export function GlobalSearch() {
                   onClick={() => go(`/orders/${order.id}`)}
                 >
                   <span className="global-search__item-title">
-                    #{order.orderNumber} · {order.customerName}
+                    #{order.orderNumber} · <PlatformIcons phone={order.customerPhone} email={order.customerEmail} />{order.customerName}
                   </span>
                   <span className="global-search__item-meta">
                     {order.status} · {formatInr(order.totalAmount)}

@@ -13,3 +13,13 @@ export async function listAdminCustomers(q?: string): Promise<AdminCustomerListI
 export async function deleteAdminCustomer(id: string): Promise<void> {
   await apiRequest<void>(`/api/admin/customers/${id}`, { method: 'DELETE' });
 }
+
+export interface CustomerPlatformsEntry {
+  phone: string;
+  email: string;
+  platforms: string[];
+}
+
+export async function getCustomerPlatforms(): Promise<CustomerPlatformsEntry[]> {
+  return apiRequest<CustomerPlatformsEntry[]>('/api/admin/customers/platforms');
+}

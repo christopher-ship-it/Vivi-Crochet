@@ -128,6 +128,36 @@ public sealed class AdminCustomersController : ControllerBase
     }
 
     /// <summary>
+    /// Platforms per customer (from registered push tokens), keyed by phone and email, so any admin screen
+    /// that shows a customer name can add the Android / iOS icon without its own API change.
+    /// </summary>
+    [HttpGet("platforms")]
+    public async Task<ActionResult<IReadOnlyList<CustomerPlatformsResponse>>> Platforms(CancellationToken cancellationToken)
+    {
+        var rows = await _db.DevicePushTokens
+            .AsNoTracking()
+            .Where(t => t.Customer != null)
+            .Select(t => new { t.CustomerId, t.Platform, Phone = t.Customer!.PhoneNumber, Email = t.Customer!.Email })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        return Ok(rows
+            .GroupBy(r => r.CustomerId)
+            .Select(g => new CustomerPlatformsResponse
+            {
+                Phone = g.First().Phone ?? string.Empty,
+                Email = g.First().Email ?? string.Empty,
+                Platforms = g.Select(r => r.Platform.Trim().ToLowerInvariant())
+                    .Where(x => x is "ios" or "android")
+                    .Distinct()
+                    .OrderBy(x => x)
+                    .ToList(),
+            })
+            .Where(r => r.Platforms.Count > 0)
+            .ToList());
+    }
+
+    /// <summary>
     /// Permanently deletes the customer, login account, orders, enrollments, bookings, and support queries.
     /// </summary>
     [HttpDelete("{id:guid}")]

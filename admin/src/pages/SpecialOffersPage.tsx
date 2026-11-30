@@ -6,6 +6,7 @@ import { ApiClientError } from '../api/client';
 import type { AdminSpecialOffer, AdminSpecialOfferRequest, Course, FoundingMember } from '../types';
 import { formatDate, formatInr, formatMoney } from '../utils/format';
 import { OfferTabs } from '../components/OfferTabs';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 type NumberDraft = number | '';
 
@@ -755,7 +756,7 @@ export function SpecialOffersPage() {
                       <td className="cell-strong">#{String(m.memberNumber).padStart(3, '0')}</td>
                       <td className="cell-strong" style={{ whiteSpace: 'nowrap' }}>{m.memberCode || '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>{m.customerCode || '—'}</td>
-                      <td>{m.customerName || '—'}</td>
+                      <td><PlatformIcons phone={m.customerPhone} email={m.customerEmail} />{m.customerName || '—'}</td>
                       <td className="cell-clip">{m.customerEmail}</td>
                       <td>{m.customerPhone || '—'}</td>
                       <td>{formatDate(m.joinedDate)}</td>

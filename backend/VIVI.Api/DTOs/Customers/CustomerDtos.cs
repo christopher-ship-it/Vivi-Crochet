@@ -113,3 +113,11 @@ public sealed class AdminCustomerListItemResponse
     /// <summary>Platforms the customer has registered a device on: "ios" and/or "android". Empty when unknown.</summary>
     public IReadOnlyList<string> Platforms { get; set; } = Array.Empty<string>();
 }
+
+/// <summary>Platforms ("ios" / "android") a customer has registered a device on, with the keys admin screens match by.</summary>
+public sealed class CustomerPlatformsResponse
+{
+    public string Phone { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public IReadOnlyList<string> Platforms { get; set; } = Array.Empty<string>();
+}

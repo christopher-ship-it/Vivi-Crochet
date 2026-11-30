@@ -15,6 +15,7 @@ import {
 } from '../api/appHealth';
 import { confirmDialog } from '../components/AppDialog';
 import { formatDate } from '../utils/format';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 type Tab = 'Crash' | 'Bug' | 'Buffering' | 'Heatmap';
 type StatusFilter = 'open' | 'resolved' | 'all';
@@ -252,7 +253,7 @@ function IssueRow({
           <div style={muted}>{[item.platform, item.deviceInfo].filter(Boolean).join(' · ')}</div>
         </td>
         <td>
-          <div>{item.customerName || 'Guest'}</div>
+          <div><PlatformIcons phone={item.phoneNumber} />{item.customerName || 'Guest'}</div>
           <div style={muted}>{item.phoneNumber}</div>
         </td>
         <td>{formatDate(item.createdAt)}</td>

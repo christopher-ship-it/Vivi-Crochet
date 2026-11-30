@@ -4,6 +4,7 @@ import { ApiClientError } from '../api/client';
 import { RowActionsMenu } from '../components/RowActionsMenu';
 import type { AdminLiveBookingListItem, LiveBookingStatus, LiveSlotType } from '../types';
 import { formatInr } from '../utils/format';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 const STATUS_OPTIONS: Array<LiveBookingStatus | ''> = [
   '',
@@ -305,6 +306,7 @@ export function LiveClassBookingsPage() {
                       {displayOrDash(booking.orderNumber)}
                     </td>
                     <td className="col-customer col-clip" title={booking.customerName || undefined}>
+                      <PlatformIcons phone={booking.customerPhone} email={booking.customerEmail} />
                       {displayOrDash(booking.customerName)}
                     </td>
                     <td className="col-email col-clip" title={booking.customerEmail || undefined}>

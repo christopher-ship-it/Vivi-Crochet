@@ -5,6 +5,7 @@ import { ApiClientError } from '../api/client';
 import type { AdminLiveBookingDetail } from '../types';
 import { formatDate, formatInr } from '../utils/format';
 import { confirmDialog } from '../components/AppDialog';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 function canCancel(status: string): boolean {
   // Confirmed bookings are final (studio rule). Only unpaid holds can be released.
@@ -145,7 +146,7 @@ export function LiveBookingDetailPage() {
         <h2 className="card__title" style={{ marginBottom: 14 }}>Customer</h2>
         <dl className="detail-list">
           <dt>Name</dt>
-          <dd>{booking.customerName || '—'}</dd>
+          <dd><PlatformIcons phone={booking.customerPhone} email={booking.customerEmail} />{booking.customerName || '—'}</dd>
           <dt>Phone</dt>
           <dd>{booking.customerPhone || '—'}</dd>
           <dt>Email</dt>

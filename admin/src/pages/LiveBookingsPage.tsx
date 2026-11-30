@@ -33,6 +33,7 @@ import { formatDate, formatInr, validateImageFile } from '../utils/format';
 import { prepareUploadImage } from '../utils/imageUploadPrepare';
 import { uploadToBlob } from '../utils/videoUpload';
 import { confirmDialog } from '../components/AppDialog';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 const STATUS_OPTIONS: Array<LiveBookingStatus | ''> = [
   '',
@@ -660,7 +661,7 @@ export function LiveBookingsPage() {
                         {booking.courseName ? `${booking.courseName} · ` : ''}
                         {booking.slotName || booking.slotType}
                       </td>
-                      <td>{booking.customerName || '—'}</td>
+                      <td><PlatformIcons phone={booking.customerPhone} email={booking.customerEmail} />{booking.customerName || '—'}</td>
                       <td>{booking.customerPhone || '—'}</td>
                       <td>
                         <span className={badgeClass(booking.status)}>{booking.status}</span>

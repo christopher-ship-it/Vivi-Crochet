@@ -10,6 +10,7 @@ import { ApiClientError } from '../api/client';
 import { OfferTabs } from '../components/OfferTabs';
 import type { AdminStudentCode, AdminStudentMember, AdminStudentOffer } from '../types';
 import { formatDate, formatInr, formatMoney } from '../utils/format';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 const PAGE_SIZE = 20;
 
@@ -496,7 +497,7 @@ export function StudentOffersPage() {
                       <td className="cell-strong">#{String(m.memberNumber).padStart(3, '0')}</td>
                       <td className="cell-strong" style={{ whiteSpace: 'nowrap' }}>{m.memberCode || '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>{m.customerCode || '—'}</td>
-                      <td>{m.customerName || '—'}</td>
+                      <td><PlatformIcons phone={m.customerPhone} email={m.customerEmail} />{m.customerName || '—'}</td>
                       <td className="cell-clip">{m.customerEmail}</td>
                       <td>{m.customerPhone || '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>{m.studentCode || '—'}</td>

@@ -6,6 +6,7 @@ import { formatMoney, parseApiDate } from '../utils/format';
 import { downloadExcel, type ExcelColumn } from '../utils/exportExcel';
 import { RowActionsMenu } from './RowActionsMenu';
 import { confirmDialog } from './AppDialog';
+import { PlatformIcons } from './PlatformIcons';
 
 interface OrderListProps {
   title: string;
@@ -110,7 +111,7 @@ const COLUMNS: ColumnDef[] = [
     render: (o) => <span style={{ fontWeight: 600 }}>{o.orderNumber}</span>,
     title: (o) => o.orderNumber,
   },
-  { id: 'customer', label: 'Customer', width: 130, clip: true, render: (o) => displayOrDash(o.customerName), title: (o) => displayOrDash(o.customerName) },
+  { id: 'customer', label: 'Customer', width: 130, clip: true, render: (o) => (<><PlatformIcons phone={o.customerPhone} email={o.customerEmail} />{displayOrDash(o.customerName)}</>), title: (o) => displayOrDash(o.customerName) },
   { id: 'email', label: 'Email', width: 230, clip: true, render: (o) => displayOrDash(o.customerEmail), title: (o) => displayOrDash(o.customerEmail) },
   { id: 'phone', label: 'Phone', width: 130, clip: true, render: (o) => displayOrDash(o.customerPhone), title: (o) => displayOrDash(o.customerPhone) },
   { id: 'title', label: 'Title', width: 190, clip: true, render: (o) => displayOrDash(o.titleSummary), title: (o) => displayOrDash(o.titleSummary) },

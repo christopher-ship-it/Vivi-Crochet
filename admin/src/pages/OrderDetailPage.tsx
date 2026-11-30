@@ -5,6 +5,7 @@ import { ApiClientError } from '../api/client';
 import type { AdminOrderDetail, OrderStatus } from '../types';
 import { formatDate, formatDay, formatMoney, parseApiDate } from '../utils/format';
 import { confirmDialog } from '../components/AppDialog';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 function toDateInput(iso: string): string {
   const date = parseApiDate(iso);
@@ -472,7 +473,7 @@ The full amount is refunded through Razorpay to the original payment method, pro
             <h2 className="card__title card__title--sm">Customer</h2>
             <dl className="detail-list detail-list--stacked">
               <dt>Name</dt>
-              <dd>{order.customerName || '—'}</dd>
+              <dd><PlatformIcons phone={order.customerPhone} email={order.customerEmail} />{order.customerName || '—'}</dd>
               <dt>Phone</dt>
               <dd>{order.customerPhone || '—'}</dd>
               <dt>Email</dt>

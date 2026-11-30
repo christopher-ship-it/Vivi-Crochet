@@ -6,6 +6,7 @@ import { ApiClientError } from '../api/client';
 import type { AdminPaymentListItem, AdminPaymentsResponse, PaymentSource, PaymentStatus } from '../types';
 import { formatDate, formatMoney, parseApiDate } from '../utils/format';
 import { downloadExcel, type ExcelColumn } from '../utils/exportExcel';
+import { PlatformIcons } from '../components/PlatformIcons';
 
 const SOURCES: { id: PaymentSource | ''; label: string }[] = [
   { id: '', label: 'All payments' },
@@ -325,6 +326,7 @@ Enter the Razorpay payment ID for ${p.orderNumber} (starts with pay_). It is che
                   <td className="col-nowrap">{SOURCE_LABEL[p.source]}</td>
                   <td className="col-clip" title={p.titleSummary}>{displayOrDash(p.titleSummary)}</td>
                   <td className="col-clip" title={p.customerEmail}>
+                    <PlatformIcons phone={p.customerPhone} email={p.customerEmail} />
                     {displayOrDash(p.customerName)}
                     <div style={{ fontSize: 12, opacity: 0.7 }}>{displayOrDash(p.customerEmail)}</div>
                   </td>
