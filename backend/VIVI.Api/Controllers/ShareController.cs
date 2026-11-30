@@ -61,7 +61,8 @@ public sealed class ShareController : ControllerBase
         if (c is null) return NotFoundPage();
 
         var desc = string.IsNullOrWhiteSpace(c.Description) ? "Learn crochet step by step with VIVI Crochet." : c.Description!;
-        return Page(c.Name, $"₹{c.Price:N0} · {desc}", $"{SiteUrl}/share-img/c/{id}", $"/c/{id}", $"vivi://course/{id}");
+        // No price here: the real price depends on the viewer's country and offer, and c.Price is only the base INR price.
+        return Page(c.Name, desc, $"{SiteUrl}/share-img/c/{id}", $"/c/{id}", $"vivi://course/{id}");
     }
 
     /// <summary>
