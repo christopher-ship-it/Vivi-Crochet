@@ -143,6 +143,7 @@ export interface ProductVariantSummary {
   price: number;
   mrp?: number | null;
   imageUrl?: string | null;
+  thumbUrl?: string | null;
   availableStock: number;
   status: ProductStatus;
   sortOrder: number;

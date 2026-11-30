@@ -44,6 +44,8 @@ public sealed class ProductVariantSummary
     public int Price { get; set; }
     public int? Mrp { get; set; }
     public string? ImageUrl { get; set; }
+    /// <summary>Small copy of the variant photo for cards; null for older photos (fall back to ImageUrl).</summary>
+    public string? ThumbUrl { get; set; }
     public int AvailableStock { get; set; }
     public ProductStatus Status { get; set; }
     public int SortOrder { get; set; }

@@ -46,7 +46,7 @@ type FooterLink = {
 
 function openStoreListing(alertTitle: string, alertBody: string) {
   const androidUrl = 'https://play.google.com/store/apps/details?id=in.vivicrochet.app';
-  const iosUrl = 'https://apps.apple.com/app/id000000000';
+  const iosUrl = 'https://apps.apple.com/app/id6838190438';
   void Linking.openURL(Platform.OS === 'ios' ? iosUrl : androidUrl).catch(() => {
     appAlert(alertTitle, alertBody);
   });

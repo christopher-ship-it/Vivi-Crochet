@@ -74,6 +74,7 @@ public static class ProductImageResolver
             {
                 variant.ImageUrl = await ResolveAsync(variant.ImageUrl, blob, cancellationToken, verifyExists: false)
                     ?? variant.ImageUrl;
+                variant.ThumbUrl = await ResolveAsync(variant.ThumbUrl, blob, cancellationToken);
             }));
         }
 

@@ -321,6 +321,8 @@ public static class DtoMapper
                     Price = v.Price,
                     Mrp = v.Mrp,
                     ImageUrl = image,
+                    // Blob path for now; ProductImageResolver turns it into a signed URL.
+                    ThumbUrl = v.Images?.OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder).Select(i => i.ThumbBlobPath).FirstOrDefault(),
                     AvailableStock = v.AvailableStock,
                     Status = v.Status,
                     SortOrder = v.SortOrder

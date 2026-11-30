@@ -81,6 +81,9 @@ module.exports = ({ config }) => {
       associatedDomains: ['applinks:go.vivicrochet01.com'],
       infoPlist: {
         UIBackgroundModes: ['remote-notification'],
+        ITSAppUsesNonExemptEncryption: false,
+        // Lets Razorpay's UPI flow detect and open installed UPI apps.
+        LSApplicationQueriesSchemes: ['gpay', 'phonepe', 'paytmmp', 'upi', 'tez'],
       },
     },
     android: {

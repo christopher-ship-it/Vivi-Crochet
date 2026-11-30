@@ -22,6 +22,7 @@ public sealed class ShareController : ControllerBase
     private const string AndroidPackage = "in.vivicrochet.app";
     private const string IosBundleId = "in.vivicrochet.app";
     private const string PlayStoreUrl = "https://play.google.com/store/apps/details?id=" + AndroidPackage;
+    private const string AppStoreUrl = "https://apps.apple.com/app/id6838190438";
 
     private readonly ViviDbContext _db;
     private readonly IBlobStorageService _blob;
@@ -203,7 +204,8 @@ public sealed class ShareController : ControllerBase
 a.b{display:block;text-align:center;padding:14px;border-radius:12px;background:#e0527f;color:#fff;text-decoration:none;font-weight:600;margin-bottom:10px}</style>
 </head><body><div class="c">{{card}}<h1>{{E(title)}}</h1><p>{{E(description)}}</p>
 <a class="b" href="{{E(appUrl)}}">Open in VIVI app</a>
-<a class="b" style="background:#2b2326" href="{{PlayStoreUrl}}">Get the app on Google Play</a></div></body></html>
+<a class="b" style="background:#2b2326" href="{{PlayStoreUrl}}">Get it on Google Play</a>
+<a class="b" style="background:#2b2326" href="{{AppStoreUrl}}">Download on the App Store</a></div></body></html>
 """;
     }
 }

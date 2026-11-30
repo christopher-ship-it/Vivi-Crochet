@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { colors, fonts, spacing } from '../theme';
 
@@ -99,6 +100,7 @@ export function RazorpayCheckoutModal({
   onDismiss,
   onError,
 }: RazorpayCheckoutModalProps) {
+  const insets = useSafeAreaInsets();
   const html = useMemo(
     () => (payload ? buildCheckoutHtml(payload) : ''),
     [payload],
@@ -130,7 +132,7 @@ export function RazorpayCheckoutModal({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onDismiss}>
       <View style={styles.wrap}>
-        <View style={styles.header}>
+        <View style={[styles.header, Platform.OS === 'ios' && { paddingTop: spacing.lg + insets.top }]}>
           <Text style={styles.title}>Pay securely</Text>
           <Pressable onPress={onDismiss} hitSlop={12}>
             <Text style={styles.close}>Close</Text>

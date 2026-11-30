@@ -108,13 +108,16 @@ export default function LoginScreen() {
 
   // Complete-profile: once the keyboard is up, scroll so Save & continue stays above it.
   useEffect(() => {
-    if (step !== 'india_complete_profile' || keyboardHeight === 0) return undefined;
+    // iOS: automaticallyAdjustKeyboardInsets reveals the focused field; scrollToEnd here pushed the Name field (first) off-screen.
+    if (Platform.OS === 'ios' || step !== 'india_complete_profile' || keyboardHeight === 0) return undefined;
     const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
     return () => clearTimeout(id);
   }, [step, keyboardHeight]);
 
   /** Keep the focused field visible — do not always jump to the end (that hides Name). */
   function scrollFieldIntoView(edge: 'start' | 'end' = 'end') {
+    // iOS: automaticallyAdjustKeyboardInsets already reveals the field; scrollToEnd on top of it pushes the brand header off-screen.
+    if (Platform.OS === 'ios' && edge === 'end') return;
     requestAnimationFrame(() => {
       if (edge === 'start') {
         scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -559,8 +562,6 @@ export default function LoginScreen() {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 8 : 0}
       >
         <ScrollView
           ref={scrollRef}
@@ -569,8 +570,8 @@ export default function LoginScreen() {
             styles.scrollContent,
             isCreateAccount && styles.scrollContentCompact,
             {
-              // Extra space so the last fields / CTA stay above the keyboard.
-              paddingBottom: Math.max(insets.bottom, 12) + 56 + keyboardHeight,
+              // Extra space so the last fields / CTA stay above the keyboard. iOS: automaticallyAdjustKeyboardInsets handles it.
+              paddingBottom: Math.max(insets.bottom, 12) + 56 + (Platform.OS === 'android' ? keyboardHeight : 0),
             },
           ]}
           keyboardShouldPersistTaps="handled"

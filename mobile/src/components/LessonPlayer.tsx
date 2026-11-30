@@ -10,6 +10,7 @@ import {
   AppState,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -579,13 +580,19 @@ export function LessonPlayer({
     const next = !full;
     applyZoom(1, 0, 0);
     closeMenu();
-    setFull(next);
     if (next) {
+      setFull(true);
       const wide = frameRatio > 1;
       setLandscape(wide);
       void (wide ? lockLandscape() : lockPortrait());
     } else {
       setLandscape(false);
+      if (Platform.OS === 'ios') {
+        // iOS: closing the modal while it is still rotating makes the lesson page jump; rotate first, then close.
+        void lockPortrait().then(() => setTimeout(() => setFull(false), 400));
+        return;
+      }
+      setFull(false);
       void lockPortrait();
     }
   }
