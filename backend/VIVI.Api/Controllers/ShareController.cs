@@ -201,11 +201,12 @@ public sealed class ShareController : ControllerBase
 <meta name="twitter:card" content="summary_large_image">
 <style>body{font-family:system-ui,sans-serif;background:#fcf3ee;color:#2b2326;margin:0;padding:24px;display:flex;justify-content:center}
 .c{max-width:420px;width:100%}h1{font-size:22px;margin:0 0 8px}p{line-height:1.5;margin:0 0 20px}
-a.b{display:block;text-align:center;padding:14px;border-radius:12px;background:#e0527f;color:#fff;text-decoration:none;font-weight:600;margin-bottom:10px}</style>
+a.b{display:block;text-align:center;padding:14px;border-radius:12px;background:#e0527f;color:#fff;text-decoration:none;font-weight:600;margin-bottom:10px}
+.s{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px}.s img{height:48px;display:block}.s img.g{height:70px;margin:-11px 0}</style>
 </head><body><div class="c">{{card}}<h1>{{E(title)}}</h1><p>{{E(description)}}</p>
 <a class="b" href="{{E(appUrl)}}">Open in VIVI app</a>
-<a class="b" style="background:#2b2326" href="{{PlayStoreUrl}}">Get it on Google Play</a>
-<a class="b" style="background:#2b2326" href="{{AppStoreUrl}}">Download on the App Store</a></div></body></html>
+<div class="s"><a href="{{AppStoreUrl}}"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83"></a>
+<a href="{{PlayStoreUrl}}"><img class="g" alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"></a></div></div></body></html>
 """;
     }
 }
