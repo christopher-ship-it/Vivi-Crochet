@@ -27,6 +27,8 @@
   <!-- Fallback preview image for share links that have no product/course image -->
   <ItemGroup>
     <Content Include="Assets\share-default.jpg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\badge-app-store.svg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\badge-google-play.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Optional: ship static ffmpeg next to the app for Azure Linux App Service -->

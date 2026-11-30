@@ -81,6 +81,24 @@ public sealed class AdminCustomersController : ControllerBase
             .GroupBy(m => m.CustomerId)
             .ToDictionary(g => g.Key, g => g.First().MemberCode);
 
+        // Platforms come from the push tokens the app registered, so customers who never allowed notifications show none.
+        var platformRows = await _db.DevicePushTokens
+            .AsNoTracking()
+            .Where(t => customerIds.Contains(t.CustomerId))
+            .Select(t => new { t.CustomerId, t.Platform })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        var platformsByCustomer = platformRows
+            .GroupBy(t => t.CustomerId)
+            .ToDictionary(
+                g => g.Key,
+                g => (IReadOnlyList<string>)g
+                    .Select(t => t.Platform.Trim().ToLowerInvariant())
+                    .Where(p => p is "ios" or "android")
+                    .Distinct()
+                    .OrderBy(p => p)
+                    .ToList());
+
         return Ok(customers.Select(c =>
         {
             var email = c.Email?.Trim() ?? string.Empty;
@@ -104,6 +122,7 @@ public sealed class AdminCustomersController : ControllerBase
                 Country = string.IsNullOrWhiteSpace(c.Country) ? null : c.Country.Trim(),
                 State = string.IsNullOrWhiteSpace(c.State) ? null : c.State.Trim(),
                 City = string.IsNullOrWhiteSpace(c.City) ? null : c.City.Trim(),
+                Platforms = platformsByCustomer.GetValueOrDefault(c.Id) ?? Array.Empty<string>(),
             };
         }).ToList());
     }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { deleteAdminCustomer, listAdminCustomers } from '../api/customers';
+import { PlatformIcons } from '../components/PlatformIcons';
 import { ApiClientError } from '../api/client';
 import { RowActionsMenu } from '../components/RowActionsMenu';
 import type { AdminCustomerListItem } from '../types';
@@ -206,7 +207,10 @@ export function CustomersPage() {
                     ) : null}
                   </td>
                   <td className="col-name cell-strong">
-                    <div>{customer.fullName || '—'}</div>
+                    <div>
+                      <PlatformIcons platforms={customer.platforms} />
+                      {customer.fullName || '—'}
+                    </div>
                     <div
                       title={customer.email || undefined}
                       style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-secondary, #6b6b6b)', overflowWrap: 'anywhere', marginTop: 2 }}

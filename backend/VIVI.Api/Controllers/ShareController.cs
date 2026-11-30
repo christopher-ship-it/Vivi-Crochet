@@ -131,6 +131,20 @@ public sealed class ShareController : ControllerBase
             "Learn crochet live with Vivi: weekday classes, a Saturday replacement class and small circles. Book your seat in the VIVI Crochet app.",
             $"{SiteUrl}/share-img/default", "/live", "vivi://live");
 
+    // Store badges are served from our own site so ad blockers / strict browsers cannot hide them.
+    [HttpGet("/share-badge/app-store.svg")]
+    public IActionResult AppStoreBadge() => Badge("badge-app-store.svg", "image/svg+xml");
+
+    [HttpGet("/share-badge/google-play.png")]
+    public IActionResult GooglePlayBadge() => Badge("badge-google-play.png", "image/png");
+
+    private IActionResult Badge(string file, string contentType)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Assets", file);
+        Response.Headers.CacheControl = "public, max-age=86400";
+        return System.IO.File.Exists(path) ? PhysicalFile(path, contentType) : NotFound();
+    }
+
     [HttpGet("/share-img/default")]
     public Task<IActionResult> DefaultImage(CancellationToken ct) => ImageOrDefaultAsync(null, ct);
 
@@ -205,8 +219,8 @@ a.b{display:block;text-align:center;padding:14px;border-radius:12px;background:#
 .s{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px}.s img{height:48px;display:block}.s img.g{height:70px;margin:-11px 0}</style>
 </head><body><div class="c">{{card}}<h1>{{E(title)}}</h1><p>{{E(description)}}</p>
 <a class="b" href="{{E(appUrl)}}">Open in VIVI app</a>
-<div class="s"><a href="{{AppStoreUrl}}"><img alt="Download on the App Store" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83"></a>
-<a href="{{PlayStoreUrl}}"><img class="g" alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"></a></div></div></body></html>
+<div class="s"><a href="{{AppStoreUrl}}"><img alt="Download on the App Store" src="/share-badge/app-store.svg"></a>
+<a href="{{PlayStoreUrl}}"><img class="g" alt="Get it on Google Play" src="/share-badge/google-play.png"></a></div></div></body></html>
 """;
     }
 }

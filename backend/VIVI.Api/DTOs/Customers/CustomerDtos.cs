@@ -110,4 +110,6 @@ public sealed class AdminCustomerListItemResponse
     public string? Country { get; set; }
     public string? State { get; set; }
     public string? City { get; set; }
+    /// <summary>Platforms the customer has registered a device on: "ios" and/or "android". Empty when unknown.</summary>
+    public IReadOnlyList<string> Platforms { get; set; } = Array.Empty<string>();
 }

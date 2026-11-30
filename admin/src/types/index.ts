@@ -632,6 +632,8 @@ export interface AdminCustomerListItem {
   country: string | null;
   state: string | null;
   city: string | null;
+  /** "ios" and/or "android" from the customer's registered devices; empty when unknown. */
+  platforms?: string[];
 }
 
 export interface AdminSpecialOfferCourse {
