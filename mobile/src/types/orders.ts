@@ -4,7 +4,9 @@ export type OrderStatus =
   | 'Ready'
   | 'Dispatched'
   | 'Delivered'
-  | 'Cancelled';
+  | 'Cancelled'
+  | 'PaymentPending'
+  | 'PaymentFailed';
 
 export interface OrderItem {
   productName: string;

@@ -86,6 +86,7 @@ export default function OrderDetailScreen() {
     order.delivery?.expectedFrom,
     order.delivery?.expectedTo,
   );
+  const unpaid = pipelineStatus === 'PaymentPending' || pipelineStatus === 'PaymentFailed';
   const firstItem = order.items?.[0];
 
   return (
@@ -171,8 +172,17 @@ export default function OrderDetailScreen() {
           ) : null}
         </View>
 
-        <Text style={styles.sectionTitle}>Production status</Text>
-        <OrderPipeline steps={pipeline} />
+        {unpaid ? (
+          <Text style={styles.note}>
+            We haven't received payment for this order yet, so it isn't confirmed and production
+            hasn't started. If money was deducted, it will be refunded automatically.
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.sectionTitle}>Production status</Text>
+            <OrderPipeline steps={pipeline} />
+          </>
+        )}
 
         {order.canCancel ? (
           <Pressable

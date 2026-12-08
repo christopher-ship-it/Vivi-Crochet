@@ -5,6 +5,9 @@ import type { OrderPipelineStep, OrderStatus } from '../types/orders';
 export function toPipelineStatus(status: ApiOrderStatus | string): OrderStatus {
   switch (status) {
     case 'PendingPayment':
+      return 'PaymentPending';
+    case 'PaymentFailed':
+      return 'PaymentFailed';
     case 'Paid':
     case 'Confirmed':
       return 'Confirmed';
@@ -15,7 +18,6 @@ export function toPipelineStatus(status: ApiOrderStatus | string): OrderStatus {
     case 'Delivered':
       return 'Delivered';
     case 'Cancelled':
-    case 'PaymentFailed':
       return 'Cancelled';
     default:
       return 'Confirmed';
@@ -29,6 +31,8 @@ const STATUS_RANK: Record<OrderStatus, number> = {
   Dispatched: 3,
   Delivered: 4,
   Cancelled: -1,
+  PaymentPending: -1,
+  PaymentFailed: -1,
 };
 
 const PIPELINE = [
@@ -54,6 +58,10 @@ export function orderStatusLabel(status: OrderStatus): string {
       return 'DELIVERED';
     case 'Cancelled':
       return 'CANCELLED';
+    case 'PaymentPending':
+      return 'PAYMENT PENDING';
+    case 'PaymentFailed':
+      return 'PAYMENT FAILED';
   }
 }
 
@@ -69,6 +77,10 @@ export function orderStatusColors(status: OrderStatus): { bg: string; ink: strin
       return { bg: '#ffe3ec', ink: '#c8145a' };
     case 'Cancelled':
       return { bg: '#f7f2f4', ink: '#8a7076' };
+    case 'PaymentPending':
+      return { bg: '#fff3cf', ink: '#7a5c05' };
+    case 'PaymentFailed':
+      return { bg: '#fdecec', ink: '#c0392b' };
     default:
       return { bg: '#f7f4f5', ink: '#221a1e' };
   }
