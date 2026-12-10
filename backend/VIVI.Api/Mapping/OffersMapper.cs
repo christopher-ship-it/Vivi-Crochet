@@ -22,7 +22,8 @@ public static class OffersMapper
         string? viralProjectThumbnailUrl,
         Market? market = null,
         IReadOnlyList<CoursePrice>? marketPrices = null,
-        string? freeKitName = null)
+        Product? freeKit = null,
+        string? freeKitImageUrl = null)
     {
         var remaining = Math.Max(0, offer.LaunchLimit - offer.CompletedPurchaseCount);
         var dto = new FoundingMembershipOfferResponse
@@ -33,8 +34,10 @@ public static class OffersMapper
             BadgeText = offer.BadgeText,
             EndedBadgeText = offer.EndedBadgeText,
             // A chosen kit that is sold out takes its caption down with it.
-            FreeKitText = offer.FreeKitProductId is not null && freeKitName is null ? null : offer.FreeKitText,
-            FreeKitName = freeKitName,
+            FreeKitText = offer.FreeKitProductId is not null && freeKit is null ? null : offer.FreeKitText,
+            FreeKitName = freeKit?.Name,
+            FreeKitImageUrl = freeKitImageUrl,
+            FreeKitPrice = freeKit?.Price,
             IsActive = offer.IsActive,
             LaunchPrice = offer.LaunchPrice,
             RegularPriceAfterLaunch = offer.RegularPriceAfterLaunch,

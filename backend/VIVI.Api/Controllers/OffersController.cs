@@ -132,6 +132,19 @@ public sealed class OffersController : ControllerBase
             ? await FreeKit.FindAsync(_db, offer.FreeKitProductId, cancellationToken)
             : null;
 
-        return Ok(offer.ToOfferDto(includedCourses, viralProjectThumbnail, market, marketPrices, freeKit?.Name));
+        string? freeKitImage = null;
+        if (freeKit is not null)
+        {
+            try
+            {
+                freeKitImage = await ProductImageResolver.ResolveAsync(freeKit.ImageUrl, _blob, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to resolve free kit image for offer {CourseId}", offer.CourseId);
+            }
+        }
+
+        return Ok(offer.ToOfferDto(includedCourses, viralProjectThumbnail, market, marketPrices, freeKit, freeKitImage));
     }
 }

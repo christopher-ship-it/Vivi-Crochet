@@ -11,6 +11,9 @@ public sealed class FoundingMembershipOfferResponse
     public string? FreeKitText { get; set; }
     /// <summary>Name of the kit that comes free right now. Null when none is set or it is sold out.</summary>
     public string? FreeKitName { get; set; }
+    public string? FreeKitImageUrl { get; set; }
+    /// <summary>The kit's shop price in INR, shown as what the buyer gets for free.</summary>
+    public decimal? FreeKitPrice { get; set; }
     public bool IsActive { get; set; }
     public decimal LaunchPrice { get; set; }
     public decimal RegularPriceAfterLaunch { get; set; }

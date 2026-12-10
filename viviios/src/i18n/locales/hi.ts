@@ -36,6 +36,8 @@ export const hi: EnTranslations = {
     profile: 'मेरा VIVI',
   },
   offers: {
+    freeGift: 'मुफ़्त उपहार',
+    kitWorth: 'कीमत',
     title: 'ऑफ़र',
     eyebrow: 'लॉन्च बंडल',
     collectionName: 'The Complete Crochet Collection',

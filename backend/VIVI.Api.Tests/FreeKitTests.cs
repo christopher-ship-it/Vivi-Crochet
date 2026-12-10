@@ -82,6 +82,11 @@ public sealed class FreeKitTests
         await using var factory = new ApiFactory();
         var kitId = await SetUpKitAsync(factory);
 
+        var shown = await factory.CreateClient()
+            .GetFromJsonAsync<VIVI.Api.DTOs.Offers.FoundingMembershipOfferResponse>("/api/offers/founding-membership", AuthTests.Json);
+        Assert.Equal("Beginner kit", shown!.FreeKitName);
+        Assert.Equal(499, shown.FreeKitPrice);
+
         var (customer, order) = await BuyBundleAsync(factory, withAddress: true);
         Assert.Equal(999, order.TotalAmount);
         await PayAsync(customer, order);

@@ -23,6 +23,8 @@ export interface FoundingMembershipOffer {
   freeKitText?: string | null;
   /** Kit that comes free right now. */
   freeKitName?: string | null;
+  freeKitImageUrl?: string | null;
+  freeKitPrice?: number | null;
   isActive: boolean;
   launchPrice: number;
   regularPriceAfterLaunch: number;

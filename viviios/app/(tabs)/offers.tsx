@@ -517,10 +517,45 @@ export default function OffersScreen() {
                 </View>
 
                 {freeKitText ? (
-                  <View style={styles.freeKit}>
-                    <Ionicons name="gift" size={18} color={colors.pinkDark} />
-                    <Text style={styles.freeKitText}>{freeKitText}</Text>
-                  </View>
+                  <LinearGradient
+                    colors={['#fff7d6', '#ffffff', '#ffe9a8']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.freeKit}
+                  >
+                    <View style={styles.freeKitPhoto}>
+                      {offer?.freeKitImageUrl ? (
+                        <AppImage
+                          uri={offer.freeKitImageUrl}
+                          style={styles.includedThumb}
+                          contentFit="cover"
+                          accessibilityLabel={offer.freeKitName ?? freeKitText}
+                        />
+                      ) : (
+                        <Ionicons name="gift" size={34} color={colors.pink} />
+                      )}
+                    </View>
+                    <View style={styles.freeKitBody}>
+                      <Animated.View
+                        style={[
+                          styles.freeKitBadge,
+                          // Same slow pulse as the discount stamp.
+                          { transform: [{ scale: bannerBreath.interpolate({ inputRange: [0.88, 1], outputRange: [1.08, 1] }) }] },
+                        ]}
+                      >
+                        <Ionicons name="gift" size={11} color={colors.white} />
+                        <Text style={styles.freeKitBadgeText}>{t('offers.freeGift')}</Text>
+                      </Animated.View>
+                      <Text style={styles.freeKitText}>{freeKitText}</Text>
+                      {offer?.freeKitPrice ? (
+                        <Text style={styles.freeKitWorth}>
+                          {t('offers.kitWorth')} <Text style={styles.freeKitStrike}>{money(offer.freeKitPrice)}</Text>
+                          {'  '}
+                          <Text style={styles.freeKitFree}>{t('checkout.free')}</Text>
+                        </Text>
+                      ) : null}
+                    </View>
+                  </LinearGradient>
                 ) : null}
               </LinearGradient>
 
@@ -901,18 +936,60 @@ function createStyles(fonts: UiFonts) {
     freeKit: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
-      marginTop: spacing.sm,
-      paddingHorizontal: 10,
-      paddingVertical: 7,
+      gap: 12,
+      marginTop: spacing.sm + 2,
+      padding: 8,
+      borderRadius: radii.lg,
+      borderWidth: 2,
+      borderColor: colors.yellow,
+      borderStyle: 'dashed',
+    },
+    freeKitPhoto: {
+      width: 80,
+      height: 80,
       borderRadius: radii.md,
-      backgroundColor: colors.yellow,
+      backgroundColor: colors.pinkSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    },
+    freeKitBody: {
+      flex: 1,
+      gap: 4,
+    },
+    freeKitBadge: {
+      alignSelf: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: radii.pill,
+      backgroundColor: colors.pink,
+    },
+    freeKitBadgeText: {
+      fontFamily: fonts.extraBold,
+      fontSize: 10,
+      letterSpacing: 0.8,
+      color: colors.white,
     },
     freeKitText: {
-      flex: 1,
       fontFamily: fonts.extraBold,
-      fontSize: 13,
+      fontSize: 14,
+      lineHeight: 18,
       color: colors.ink,
+    },
+    freeKitWorth: {
+      fontFamily: fonts.semiBold,
+      fontSize: 12,
+      color: colors.muted,
+    },
+    freeKitStrike: {
+      textDecorationLine: 'line-through',
+    },
+    freeKitFree: {
+      fontFamily: fonts.extraBold,
+      color: colors.success,
     },
     perforation: {
       height: 1,

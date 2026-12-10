@@ -33,6 +33,8 @@ export const en = {
     profile: 'My VIVI',
   },
   offers: {
+    freeGift: 'FREE GIFT',
+    kitWorth: 'Worth',
     title: 'Offers',
     eyebrow: 'LAUNCH BUNDLE',
     collectionName: 'The Complete Crochet Collection',

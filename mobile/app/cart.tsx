@@ -14,6 +14,7 @@ import { getProduct, listProducts } from '../src/api/products';
 import { ApiClientError } from '../src/api/client';
 import { useShoppingSession } from '../src/auth/SessionContext';
 import { findBeginnerKit, kitToSuggestion } from '../src/cart/beginnerKit';
+import { freeKitFor, getFoundingMembershipOffer, type FoundingMembershipOffer } from '../src/api/offers';
 import { useCart } from '../src/cart/CartContext';
 import { cartSubtotal } from '../src/cart/calculations';
 import {
@@ -44,6 +45,16 @@ import { usePreferences } from '../src/preferences/PreferencesContext';
 
 function createStyles(fonts: UiFonts) {
   return StyleSheet.create({
+    freeKit: {
+      marginHorizontal: spacing.md,
+      marginBottom: spacing.sm,
+      padding: spacing.sm + 2,
+      borderRadius: 12,
+      overflow: 'hidden',
+      backgroundColor: colors.pinkSoft,
+      color: colors.success,
+      fontWeight: '700',
+    },
     container: {
       flex: 1,
       backgroundColor: colors.cream,
@@ -414,16 +425,26 @@ export default function CartScreen() {
     };
   }, [hasCourseLine, market.canOrderProducts, beginnerKit]);
 
+  const [offer, setOffer] = useState<FoundingMembershipOffer | null>(null);
+  useEffect(() => {
+    if (!hasCourseLine) return;
+    getFoundingMembershipOffer().then(setOffer).catch(() => undefined);
+  }, [hasCourseLine, isAuthenticated]);
+  const freeKitName = market.canOrderProducts
+    ? items.filter(isCourseLine).map((item) => freeKitFor(offer, item.courseId)).find(Boolean) ?? null
+    : null;
+
   const lastCourseIndex = items.reduce((last, item, index) => (isCourseLine(item) ? index : last), -1);
   const kitRecommendation = useMemo<CartItemRecommendation | null>(() => {
-    if (!hasCourseLine || !market.canOrderProducts || !beginnerKit) return null;
+    // Never offer to sell the kit to someone who is already getting it free.
+    if (freeKitName || !hasCourseLine || !market.canOrderProducts || !beginnerKit) return null;
     return {
       productId: beginnerKit.id,
       essentials: [kitToSuggestion(beginnerKit)],
       course: null,
       priority: 'essentials',
     };
-  }, [hasCourseLine, market.canOrderProducts, beginnerKit]);
+  }, [freeKitName, hasCourseLine, market.canOrderProducts, beginnerKit]);
 
   const handleAddEssential = useCallback(
     async (essential: RecommendedEssentialSummary) => {
@@ -553,6 +574,11 @@ export default function CartScreen() {
                 }}
                 onRemove={() => void removeItem(key)}
               />
+              {index === lastCourseIndex && freeKitName ? (
+                <Text style={styles.freeKit}>
+                  🎁 {t('checkout.freeKit', { name: freeKitName })} · {t('checkout.free')}
+                </Text>
+              ) : null}
               {showReco && reco ? (
                 <CartRecommendBlock
                   recommendation={reco}
