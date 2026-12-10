@@ -36,12 +36,22 @@ public sealed class InventoryService
 
         var lines = order.Items
             .Where(i => i.ItemType == OrderItemType.Product && i.ProductId.HasValue && i.Quantity > 0)
-            .GroupBy(i => i.ProductId!.Value)
-            .Select(g => new { ProductId = g.Key, Quantity = g.Sum(i => i.Quantity) })
+            .GroupBy(i => new { ProductId = i.ProductId!.Value, Free = i.UnitPrice == 0 })
+            .Select(g => new { g.Key.ProductId, g.Key.Free, Quantity = g.Sum(i => i.Quantity) })
+            .OrderBy(l => l.Free)
             .ToList();
 
         foreach (var line in lines)
-            await DeductAsync(line.ProductId, line.Quantity, cancellationToken);
+        {
+            try
+            {
+                await DeductAsync(line.ProductId, line.Quantity, cancellationToken);
+            }
+            catch (ViviException) when (line.Free)
+            {
+                // A gift that sold out meanwhile must not block a paid course; the order still lists it.
+            }
+        }
 
         order.InventoryDeducted = true;
     }

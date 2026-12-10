@@ -7,6 +7,8 @@ public sealed class AdminSpecialOfferResponse
     public string PriceLabel { get; set; } = "Launch price";
     public string? BadgeText { get; set; }
     public string? EndedBadgeText { get; set; }
+    public string? FreeKitText { get; set; }
+    public Guid? FreeKitProductId { get; set; }
     public bool IsActive { get; set; }
     /// <summary>False = hidden from the app's Offers tab and no launch price is sold.</summary>
     public bool IsVisible { get; set; } = true;
@@ -52,6 +54,8 @@ public sealed class AdminSpecialOfferRequest
     public string? BadgeText { get; set; }
     /// <summary>App badge after the offer ends. Blank resets to the app default.</summary>
     public string? EndedBadgeText { get; set; }
+    public string? FreeKitText { get; set; }
+    public Guid? FreeKitProductId { get; set; }
     public bool IsActive { get; set; }
     /// <summary>Null leaves the current visibility unchanged.</summary>
     public bool? IsVisible { get; set; }

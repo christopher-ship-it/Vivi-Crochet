@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { listSpecialOffers, updateSpecialOffer, listFoundingMembers } from '../api/specialOffers';
 import { listCourses } from '../api/courses';
+import { listProducts } from '../api/products';
 import { ApiClientError } from '../api/client';
-import type { AdminSpecialOffer, AdminSpecialOfferRequest, Course, FoundingMember } from '../types';
+import type { AdminSpecialOffer, AdminSpecialOfferRequest, Course, FoundingMember, Product } from '../types';
 import { formatDate, formatInr, formatMoney } from '../utils/format';
 import { OfferTabs } from '../components/OfferTabs';
 import { PlatformIcons } from '../components/PlatformIcons';
@@ -15,6 +16,8 @@ type OfferFormState = {
   priceLabel: string;
   badgeText: string;
   endedBadgeText: string;
+  freeKitText: string;
+  freeKitProductId: string;
   isActive: boolean;
   isVisible: boolean;
   launchPrice: NumberDraft;
@@ -44,6 +47,8 @@ function toForm(offer: AdminSpecialOffer): OfferFormState {
     priceLabel: offer.priceLabel ?? 'Launch price',
     badgeText: offer.badgeText ?? '',
     endedBadgeText: offer.endedBadgeText ?? '',
+    freeKitText: offer.freeKitText ?? '',
+    freeKitProductId: offer.freeKitProductId ?? '',
     isActive: offer.isActive,
     isVisible: offer.isVisible,
     launchPrice: offer.launchPrice,
@@ -68,6 +73,7 @@ export function SpecialOffersPage() {
   const [form, setForm] = useState<OfferFormState | null>(null);
   const [viralProjects, setViralProjects] = useState<Course[]>([]);
   const [bundles, setBundles] = useState<Course[]>([]);
+  const [kitProducts, setKitProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -89,12 +95,13 @@ export function SpecialOffersPage() {
       setLoading(true);
       setError(null);
       try {
-        const [offers, courses] = await Promise.all([listSpecialOffers(), listCourses()]);
+        const [offers, courses, products] = await Promise.all([listSpecialOffers(), listCourses(), listProducts()]);
         if (cancelled) return;
         const first = offers[0] ?? null;
         setOffers(offers);
         setOffer(first);
         setForm(first ? toForm(first) : null);
+        setKitProducts(products.filter((p) => p.status === 'Published' && !p.variantCount));
         setBundles(courses.filter((c) => c.type === 'Bundle'));
         setViralProjects(courses.filter((c) => c.type === 'ProjectCourse' && c.status === 'Published'));
       } catch (err) {
@@ -160,6 +167,8 @@ export function SpecialOffersPage() {
         priceLabel: form.priceLabel.trim() || 'Launch price',
         badgeText: form.badgeText.trim() || null,
         endedBadgeText: form.endedBadgeText.trim() || null,
+        freeKitText: form.freeKitText.trim() || null,
+        freeKitProductId: form.freeKitProductId || null,
         isActive: form.isActive,
         isVisible: form.isVisible,
         launchPrice: form.launchPrice === '' ? offer.launchPrice : form.launchPrice,
@@ -397,6 +406,33 @@ export function SpecialOffersPage() {
               placeholder="LAUNCH OFFER ENDED"
               value={form.endedBadgeText}
               onChange={(e) => setForm({ ...form, endedBadgeText: e.target.value })}
+            />
+          </div>
+
+          <div className="form-field span-6">
+            <label htmlFor="freeKitProductId">Free kit (added to the order at ₹0, delivery free)</label>
+            <select
+              id="freeKitProductId"
+              value={form.freeKitProductId}
+              onChange={(e) => setForm({ ...form, freeKitProductId: e.target.value })}
+            >
+              <option value="">No free kit</option>
+              {kitProducts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.availableStock} in stock)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-field span-6">
+            <label htmlFor="freeKitText">Free kit caption in the offer header (leave empty to hide)</label>
+            <input
+              id="freeKitText"
+              maxLength={80}
+              placeholder="Grab a FREE beginner kit with this course"
+              value={form.freeKitText}
+              onChange={(e) => setForm({ ...form, freeKitText: e.target.value })}
             />
           </div>
 

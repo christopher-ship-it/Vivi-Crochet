@@ -641,6 +641,7 @@ public sealed class ViviDbContext : DbContext
             entity.Property(x => x.PriceLabel).HasMaxLength(60).IsRequired();
             entity.Property(x => x.BadgeText).HasMaxLength(80);
             entity.Property(x => x.EndedBadgeText).HasMaxLength(80);
+            entity.Property(x => x.FreeKitText).HasMaxLength(80);
             entity.HasIndex(x => x.CourseId).IsUnique();
 
             entity.HasOne(x => x.Course)

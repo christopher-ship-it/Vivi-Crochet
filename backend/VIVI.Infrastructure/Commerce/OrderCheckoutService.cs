@@ -161,6 +161,14 @@ public sealed class OrderCheckoutService
                 productTypes.Add(productType.Value);
         }
 
+        // The free kit needs somewhere to go: without an address (older apps) the order is made without it.
+        var kit = shipping is not null && market.CanOrderProducts
+            ? await FindFreeKitForOrderAsync(order, cancellationToken)
+            : null;
+        if (kit is not null && !hasPhysical)
+            ValidateShipping(shipping!);
+        var hasDelivery = hasPhysical || kit is not null;
+
         order.Subtotal = subtotal;
         order.DiscountAmount = discountTotal;
         order.TaxAmount = 0;
@@ -168,13 +176,29 @@ public sealed class OrderCheckoutService
         order.ShippingAmount = hasPhysical && shipping is not null
             ? _shippingCharges.ForOrder(order.Currency, productTypes, shipping.State)
             : 0;
+        // Added after the delivery charge is worked out, so the kit ships free.
+        if (kit is not null)
+        {
+            order.Items.Add(new OrderItem
+            {
+                Id = Guid.NewGuid(),
+                OrderId = order.Id,
+                ItemType = OrderItemType.Product,
+                ProductId = kit.Id,
+                Quantity = 1,
+                UnitPrice = 0,
+                TotalAmount = 0,
+                ItemNameSnapshot = $"{FormatProductSnapshotName(kit)} (free)"
+            });
+            productTypes.Add(kit.ProductType);
+        }
         order.TotalAmount = subtotal + order.TaxAmount + order.ShippingAmount;
 
         if (order.TotalAmount <= 0)
             throw ViviException.Conflict("INVALID_TOTAL", "Order total must be greater than zero.");
 
         DeliveryQuoteSnapshot? deliveryQuote = null;
-        if (hasPhysical && shipping is not null)
+        if (hasDelivery && shipping is not null)
         {
             ApplyShipping(order, shipping);
             // Provisional: the final sequence is fixed when payment is confirmed.
@@ -388,6 +412,27 @@ public sealed class OrderCheckoutService
                 "Book live packages via POST /api/live/bookings."),
             _ => throw ViviException.Conflict("INVALID_ITEM_TYPE", "Unsupported order item type.")
         };
+    }
+
+    /// <summary>The kit that comes with a bundle bought at the launch or student price.</summary>
+    private async Task<Product?> FindFreeKitForOrderAsync(Order order, CancellationToken cancellationToken)
+    {
+        foreach (var item in order.Items.Where(i => i.ItemType == OrderItemType.CourseBundle))
+        {
+            var offer = await _db.LaunchOfferCounters
+                .AsNoTracking()
+                .SingleOrDefaultAsync(o => o.CourseId == item.CourseId, cancellationToken);
+            if (offer is null)
+                continue;
+
+            var atLaunchPrice = offer.SellsLaunchPrice
+                && offer.CompletedPurchaseCount < offer.LaunchLimit
+                && item.UnitPrice == offer.LaunchPrice;
+            if (atLaunchPrice || item.StudentCodeId.HasValue)
+                return await FreeKit.FindAsync(_db, offer.FreeKitProductId, cancellationToken);
+        }
+
+        return null;
     }
 
     private const int MaxYarnQuantity = 10;

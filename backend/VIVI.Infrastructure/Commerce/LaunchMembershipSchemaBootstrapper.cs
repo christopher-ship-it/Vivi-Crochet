@@ -46,6 +46,14 @@ public static class LaunchMembershipSchemaBootstrapper
                 ALTER TABLE [LaunchOfferCounters] ADD [EndedBadgeText] nvarchar(80) NULL;
 
             IF OBJECT_ID(N'[LaunchOfferCounters]', N'U') IS NOT NULL
+               AND COL_LENGTH('LaunchOfferCounters', 'FreeKitText') IS NULL
+                ALTER TABLE [LaunchOfferCounters] ADD [FreeKitText] nvarchar(80) NULL;
+
+            IF OBJECT_ID(N'[LaunchOfferCounters]', N'U') IS NOT NULL
+               AND COL_LENGTH('LaunchOfferCounters', 'FreeKitProductId') IS NULL
+                ALTER TABLE [LaunchOfferCounters] ADD [FreeKitProductId] uniqueidentifier NULL;
+
+            IF OBJECT_ID(N'[LaunchOfferCounters]', N'U') IS NOT NULL
                AND COL_LENGTH('LaunchOfferCounters', 'AccessDurationDays') IS NULL
                 ALTER TABLE [LaunchOfferCounters]
                 ADD [AccessDurationDays] int NOT NULL

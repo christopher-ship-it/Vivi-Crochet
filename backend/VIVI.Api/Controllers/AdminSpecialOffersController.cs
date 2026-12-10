@@ -70,13 +70,19 @@ public sealed class AdminSpecialOffersController : ControllerBase
                 throw ViviException.NotFound("VIRAL_PROJECT_NOT_FOUND", "Selected viral project was not found.");
         }
 
+        if (request.FreeKitProductId.HasValue
+            && !await _db.Products.AnyAsync(p => p.Id == request.FreeKitProductId, cancellationToken))
+            throw ViviException.NotFound("FREE_KIT_NOT_FOUND", "Selected free kit product was not found.");
+
         offer.OfferName = string.IsNullOrWhiteSpace(request.OfferName) ? offer.OfferName : request.OfferName.Trim();
         offer.PriceLabel = string.IsNullOrWhiteSpace(request.PriceLabel) ? offer.PriceLabel : request.PriceLabel.Trim();
-        if ((request.BadgeText?.Trim().Length ?? 0) > 80 || (request.EndedBadgeText?.Trim().Length ?? 0) > 80)
+        if ((request.BadgeText?.Trim().Length ?? 0) > 80 || (request.EndedBadgeText?.Trim().Length ?? 0) > 80
+            || (request.FreeKitText?.Trim().Length ?? 0) > 80)
             throw new ViviException("BADGE_TEXT_TOO_LONG", "Badge text can be at most 80 characters.");
 
         offer.BadgeText = string.IsNullOrWhiteSpace(request.BadgeText) ? null : request.BadgeText.Trim();
         offer.EndedBadgeText = string.IsNullOrWhiteSpace(request.EndedBadgeText) ? null : request.EndedBadgeText.Trim();
+        offer.FreeKitText = string.IsNullOrWhiteSpace(request.FreeKitText) ? null : request.FreeKitText.Trim();
         offer.IsActive = request.IsActive;
         offer.IsVisible = request.IsVisible ?? offer.IsVisible;
         offer.LaunchPrice = request.LaunchPrice;
@@ -85,6 +91,7 @@ public sealed class AdminSpecialOffersController : ControllerBase
         offer.Mrp = request.Mrp;
         offer.AccessDurationDays = request.AccessDurationDays > 0 ? request.AccessDurationDays : offer.AccessDurationDays;
         offer.ViralProjectCourseId = request.ViralProjectCourseId;
+        offer.FreeKitProductId = request.FreeKitProductId;
         offer.UpdatedAt = DateTime.UtcNow;
 
         await SaveUsPriceAsync(offer, request, cancellationToken);

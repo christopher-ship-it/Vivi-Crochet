@@ -128,6 +128,10 @@ public sealed class OffersController : ControllerBase
                 .ToListAsync(cancellationToken);
         }
 
-        return Ok(offer.ToOfferDto(includedCourses, viralProjectThumbnail, market, marketPrices));
+        var freeKit = market.CanOrderProducts
+            ? await FreeKit.FindAsync(_db, offer.FreeKitProductId, cancellationToken)
+            : null;
+
+        return Ok(offer.ToOfferDto(includedCourses, viralProjectThumbnail, market, marketPrices, freeKit?.Name));
     }
 }

@@ -16,6 +16,10 @@ public sealed class LaunchOfferCounter
     public string? BadgeText { get; set; }
     /// <summary>Optional app badge text once the offer has ended or sold out (e.g. "LAUNCH OFFER ENDED"). Null uses the app default.</summary>
     public string? EndedBadgeText { get; set; }
+    /// <summary>"Free beginner kit" caption in the app's offer header. Null hides it.</summary>
+    public string? FreeKitText { get; set; }
+    /// <summary>Product added to the order at ₹0 when this offer is bought. Null means no free kit.</summary>
+    public Guid? FreeKitProductId { get; set; }
     public int LaunchLimit { get; set; } = 100;
     public int LaunchPrice { get; set; }
     public int RegularPriceAfterLaunch { get; set; }

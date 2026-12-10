@@ -648,6 +648,8 @@ export interface AdminSpecialOffer {
   priceLabel: string;
   badgeText?: string | null;
   endedBadgeText?: string | null;
+  freeKitText?: string | null;
+  freeKitProductId?: string | null;
   isActive: boolean;
   /** False = hidden from the app's Offers tab and no launch price is sold. */
   isVisible: boolean;
@@ -679,6 +681,8 @@ export interface AdminSpecialOfferRequest {
   priceLabel?: string;
   badgeText?: string | null;
   endedBadgeText?: string | null;
+  freeKitText?: string | null;
+  freeKitProductId?: string | null;
   isActive: boolean;
   isVisible?: boolean;
   launchPrice: number;

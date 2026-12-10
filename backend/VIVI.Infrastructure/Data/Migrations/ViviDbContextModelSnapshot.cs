@@ -874,6 +874,13 @@ namespace VIVI.Infrastructure.Data.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
+                    b.Property<Guid?>("FreeKitProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FreeKitText")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 

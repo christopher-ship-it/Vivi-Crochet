@@ -8,6 +8,9 @@ public sealed class FoundingMembershipOfferResponse
     public string PriceLabel { get; set; } = "Launch price";
     public string? BadgeText { get; set; }
     public string? EndedBadgeText { get; set; }
+    public string? FreeKitText { get; set; }
+    /// <summary>Name of the kit that comes free right now. Null when none is set or it is sold out.</summary>
+    public string? FreeKitName { get; set; }
     public bool IsActive { get; set; }
     public decimal LaunchPrice { get; set; }
     public decimal RegularPriceAfterLaunch { get; set; }
