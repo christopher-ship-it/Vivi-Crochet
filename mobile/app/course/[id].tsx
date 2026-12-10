@@ -1,3 +1,5 @@
+import { freeKitFor, getFoundingMembershipOffer } from '../../src/api/offers';
+import type { ShippingAddressInput } from '../../src/api/orders';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -447,6 +449,26 @@ export default function CourseDetailScreen() {
         email,
       });
 
+      // A bundle with a free kit needs somewhere to send it.
+      let shippingAddress: ShippingAddressInput | undefined;
+      if (course.type === 'Bundle') {
+        const offer = await getFoundingMembershipOffer().catch(() => null);
+        if (freeKitFor(offer, course.id, studentCodeInUse)) {
+          const saved = (await getMyProfile()).shippingAddress;
+          if (!saved?.addressLine1) {
+            appAlert(t('checkout.deliveryAddress'), t('checkout.kitAddress'));
+            router.push('/edit-address');
+            return;
+          }
+          shippingAddress = {
+            ...saved,
+            addressLine2: saved.addressLine2 ?? undefined,
+            landmark: saved.landmark ?? undefined,
+            country: saved.country ?? undefined,
+          };
+        }
+      }
+
       const itemType = course.type === 'Bundle' ? 'CourseBundle' : 'Course';
       const order = await createOrder(
         [
@@ -456,7 +478,11 @@ export default function CourseDetailScreen() {
             quantity: 1,
           },
         ],
-        studentCodeInUse ? { studentCode: appliedStudent?.code } : undefined,
+        {
+          studentCode: studentCodeInUse ? appliedStudent?.code : undefined,
+          shippingAddress,
+          saveShippingAddress: false,
+        },
       );
 
       setPendingOrderId(order.orderId);

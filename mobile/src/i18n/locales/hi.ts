@@ -384,6 +384,9 @@ export const hi: EnTranslations = {
     noDeliveryDigital: 'कोर्स के लिए डिलीवरी नहीं',
   },
   checkout: {
+    freeKit: 'मुफ़्त उपहार: {{name}}',
+    free: 'मुफ़्त',
+    kitAddress: 'अपनी मुफ़्त किट पाने के लिए डिलीवरी पता जोड़ें, फिर दोबारा ख़रीदें पर टैप करें।',
     noEmailUpdates: 'वेरिफ़ाई किए गए ईमेल के बिना आपको ऑर्डर अपडेट नहीं मिलेंगे। फिर भी आप भुगतान कर सकते हैं।',
     title: 'चेकआउट',
     brandHeader: 'VIVI CROCHET',

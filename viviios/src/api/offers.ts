@@ -20,6 +20,9 @@ export interface FoundingMembershipOffer {
   /** Admin-set badge text while live / after the offer ends. Null means use the app default. */
   badgeText?: string | null;
   endedBadgeText?: string | null;
+  freeKitText?: string | null;
+  /** Kit that comes free right now. */
+  freeKitName?: string | null;
   isActive: boolean;
   launchPrice: number;
   regularPriceAfterLaunch: number;
@@ -75,4 +78,15 @@ export async function validateStudentCode(code: string): Promise<StudentCodeChec
     method: 'POST',
     body: JSON.stringify({ code }),
   });
+}
+
+/** The free kit's name if buying this course now includes one, so a delivery address is needed. */
+export function freeKitFor(
+  offer: FoundingMembershipOffer | null,
+  courseId: string | undefined,
+  hasStudentCode = false,
+): string | null {
+  if (!offer || offer.courseId !== courseId) return null;
+  if (!hasStudentCode && !(offer.isActive && offer.remaining > 0)) return null;
+  return offer.freeKitName ?? null;
 }

@@ -400,6 +400,9 @@ export default function OffersScreen() {
         ? offer?.endedBadgeText?.trim() || t('offers.founding.offerEnded')
         : t('offers.eyebrow');
 
+  // Admin-written caption; empty hides it. Kits ship in India only.
+  const freeKitText = launchActive && currency === 'INR' ? offer?.freeKitText?.trim() : '';
+
   if (loading && !course) {
     return (
       <MyViviPageGradient>
@@ -512,6 +515,13 @@ export default function OffersScreen() {
                     </Animated.View>
                   ) : null}
                 </View>
+
+                {freeKitText ? (
+                  <View style={styles.freeKit}>
+                    <Ionicons name="gift" size={18} color={colors.pinkDark} />
+                    <Text style={styles.freeKitText}>{freeKitText}</Text>
+                  </View>
+                ) : null}
               </LinearGradient>
 
               <View style={styles.perforation}>
@@ -886,6 +896,22 @@ function createStyles(fonts: UiFonts) {
       fontFamily: fonts.extraBold,
       fontSize: 10,
       letterSpacing: 1.1,
+      color: colors.ink,
+    },
+    freeKit: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: spacing.sm,
+      paddingHorizontal: 10,
+      paddingVertical: 7,
+      borderRadius: radii.md,
+      backgroundColor: colors.yellow,
+    },
+    freeKitText: {
+      flex: 1,
+      fontFamily: fonts.extraBold,
+      fontSize: 13,
       color: colors.ink,
     },
     perforation: {

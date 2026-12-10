@@ -381,6 +381,9 @@ export const en = {
     noDeliveryDigital: 'No delivery for courses',
   },
   checkout: {
+    freeKit: 'Free gift: {{name}}',
+    free: 'FREE',
+    kitAddress: 'Add your delivery address so we can send your free kit, then tap Buy again.',
     noEmailUpdates: 'Without a verified email you won\'t get order updates. You can still pay.',
     title: 'Checkout',
     brandHeader: 'VIVI CROCHET',

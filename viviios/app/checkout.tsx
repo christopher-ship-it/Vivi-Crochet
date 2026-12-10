@@ -26,6 +26,7 @@ import {
 import { verifyRazorpayPayment } from '../src/api/payments';
 import { ApiClientError } from '../src/api/client';
 import { getShopSettings } from '../src/api/shopSettings';
+import { freeKitFor, getFoundingMembershipOffer, type FoundingMembershipOffer } from '../src/api/offers';
 import { useLearningCustomer, useSession, useShoppingSession } from '../src/auth/SessionContext';
 import {
   beginCheckoutAddressEdit,
@@ -266,6 +267,16 @@ export default function CheckoutScreen() {
   const [saveAddress, setSaveAddress] = useState(true);
   const [indiaAccount, setIndiaAccount] = useState(true);
   const [accountCountry, setAccountCountry] = useState('India');
+  const [offer, setOffer] = useState<FoundingMembershipOffer | null>(null);
+  useEffect(() => {
+    if (!hasDigitalItems) return;
+    getFoundingMembershipOffer().then(setOffer).catch(() => {});
+  }, [hasDigitalItems, isAuthenticated]);
+  const freeKitName = indiaAccount
+    ? items.filter(isCourseLine).map((item) => freeKitFor(offer, item.courseId)).find(Boolean) ?? null
+    : null;
+  // A free kit has to be shipped even when everything in the cart is digital.
+  const needsDelivery = hasPhysicalItems || freeKitName !== null;
   const [editingEmail, setEditingEmail] = useState(false);
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
@@ -557,7 +568,7 @@ export default function CheckoutScreen() {
   );
 
   const shippingAddressError =
-    hasPhysicalItems && isAuthenticated
+    needsDelivery && isAuthenticated
       ? getShippingAddressError({
           fullName,
           phone: effectivePhone,
@@ -570,7 +581,7 @@ export default function CheckoutScreen() {
         })
       : null;
 
-  const shippingReady = !hasPhysicalItems || shippingAddressError === null;
+  const shippingReady = !needsDelivery || shippingAddressError === null;
   const emailNormalized = email.trim().toLowerCase();
   const emailNeedsVerification =
     isUsableCheckoutEmail(email)
@@ -755,7 +766,7 @@ export default function CheckoutScreen() {
       throw new Error('Enter a valid email — we will notify you there.');
     }
 
-    const shippingAddress = hasPhysicalItems ? buildShippingAddress() : null;
+    const shippingAddress = needsDelivery ? buildShippingAddress() : null;
     await updateMyProfile({
       fullName: fullName.trim(),
       ...(saveAddress && shippingAddress
@@ -799,7 +810,7 @@ export default function CheckoutScreen() {
       return;
     }
 
-    const addressError = hasPhysicalItems
+    const addressError = needsDelivery
       ? getShippingAddressError({
           fullName,
           phone: effectivePhone,
@@ -823,7 +834,7 @@ export default function CheckoutScreen() {
     try {
       await syncProfileForEmail();
 
-      const shippingAddress = hasPhysicalItems ? buildShippingAddress() : undefined;
+      const shippingAddress = needsDelivery ? buildShippingAddress() : undefined;
 
       const order = await createOrder(
         items.map((item) => {
@@ -844,7 +855,7 @@ export default function CheckoutScreen() {
         {
           paymentMethod: 'OnlinePayment',
           shippingAddress,
-          saveShippingAddress: hasPhysicalItems ? saveAddress : false,
+          saveShippingAddress: needsDelivery ? saveAddress : false,
         },
       );
 
@@ -982,7 +993,7 @@ export default function CheckoutScreen() {
               </View>
             </Section>
 
-            {hasPhysicalItems ? (
+            {needsDelivery ? (
             <Section step="2" title={t('checkout.deliveryTitle')} styles={styles}>
               <View style={styles.cardStack}>
                 <View style={styles.card}>
@@ -1040,6 +1051,7 @@ export default function CheckoutScreen() {
                   )}
                 </View>
 
+                {hasPhysicalItems ? (
                 <View style={styles.estimateCard}>
                   <Text style={styles.estimateIcon}>🚚</Text>
                   <View style={styles.estimateCopy}>
@@ -1063,12 +1075,13 @@ export default function CheckoutScreen() {
                   </Text>
                   <Text style={styles.estimateChevron}>›</Text>
                 </View>
+                ) : null}
               </View>
             </Section>
             ) : null}
 
             <Section
-              step={hasPhysicalItems ? '3' : '2'}
+              step={needsDelivery ? '3' : '2'}
               title={t('checkout.orderSummary')}
               styles={styles}
             >
@@ -1076,6 +1089,16 @@ export default function CheckoutScreen() {
                 {items.map((item, index) => (
                   <SummaryLine key={cartLineKey(item)} item={item} index={index} styles={styles} />
                 ))}
+                {freeKitName ? (
+                  <View style={styles.summaryLine}>
+                    <View style={styles.summaryLineBody}>
+                      <Text style={styles.summaryLineName}>
+                        🎁 {t('checkout.freeKit', { name: freeKitName })}
+                      </Text>
+                    </View>
+                    <Text style={styles.summaryLinePrice}>{t('checkout.free')}</Text>
+                  </View>
+                ) : null}
                 <View style={styles.breakdown}>
                   <View style={styles.orderSummaryRow}>
                     <Text style={styles.orderSummaryKey}>
@@ -1091,6 +1114,11 @@ export default function CheckoutScreen() {
                       ) : (
                         <Text style={styles.orderSummaryMuted}>{t('checkout.deliveryCalcNext')}</Text>
                       )}
+                    </View>
+                  ) : freeKitName ? (
+                    <View style={styles.orderSummaryRow}>
+                      <Text style={styles.orderSummaryKey}>{t('cart.delivery')}</Text>
+                      <Text style={styles.orderSummaryMuted}>{t('checkout.free')}</Text>
                     </View>
                   ) : hasDigitalItems ? (
                     <View style={styles.orderSummaryRow}>
@@ -1144,7 +1172,7 @@ export default function CheckoutScreen() {
                 setEditingEmail(true);
                 return;
               }
-              if (isAuthenticated && hasPhysicalItems && !shippingReady) {
+              if (isAuthenticated && needsDelivery && !shippingReady) {
                 navigateToAddDeliveryAddress();
                 return;
               }
