@@ -14,6 +14,7 @@ import { getProduct, listProducts } from '../src/api/products';
 import { ApiClientError } from '../src/api/client';
 import { useShoppingSession } from '../src/auth/SessionContext';
 import { findBeginnerKit, kitToSuggestion } from '../src/cart/beginnerKit';
+import { FreeKitLine } from '../src/components/FreeKitLine';
 import { freeKitFor, getFoundingMembershipOffer, type FoundingMembershipOffer } from '../src/api/offers';
 import { useCart } from '../src/cart/CartContext';
 import { cartSubtotal } from '../src/cart/calculations';
@@ -47,13 +48,6 @@ function createStyles(fonts: UiFonts) {
   return StyleSheet.create({
     freeKit: {
       marginHorizontal: spacing.md,
-      marginBottom: spacing.sm,
-      padding: spacing.sm + 2,
-      borderRadius: 12,
-      overflow: 'hidden',
-      backgroundColor: colors.pinkSoft,
-      color: colors.success,
-      fontWeight: '700',
     },
     container: {
       flex: 1,
@@ -575,9 +569,9 @@ export default function CartScreen() {
                 onRemove={() => void removeItem(key)}
               />
               {index === lastCourseIndex && freeKitName ? (
-                <Text style={styles.freeKit}>
-                  🎁 {t('checkout.freeKit', { name: freeKitName })} · {t('checkout.free')}
-                </Text>
+                <View style={styles.freeKit}>
+                  <FreeKitLine name={freeKitName} offer={offer} />
+                </View>
               ) : null}
               {showReco && reco ? (
                 <CartRecommendBlock

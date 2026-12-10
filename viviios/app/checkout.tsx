@@ -17,6 +17,7 @@ import { appAlert } from '../src/components/AppAlert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createOrder, quoteDelivery, type DeliveryQuote } from '../src/api/orders';
 import { AppImage } from '../src/components/AppImage';
+import { FreeKitLine } from '../src/components/FreeKitLine';
 import {
   confirmEmailVerification,
   getMyProfile,
@@ -1089,16 +1090,7 @@ export default function CheckoutScreen() {
                 {items.map((item, index) => (
                   <SummaryLine key={cartLineKey(item)} item={item} index={index} styles={styles} />
                 ))}
-                {freeKitName ? (
-                  <View style={styles.summaryLine}>
-                    <View style={styles.summaryLineBody}>
-                      <Text style={styles.summaryLineName}>
-                        🎁 {t('checkout.freeKit', { name: freeKitName })}
-                      </Text>
-                    </View>
-                    <Text style={styles.summaryLinePrice}>{t('checkout.free')}</Text>
-                  </View>
-                ) : null}
+                {freeKitName ? <FreeKitLine name={freeKitName} offer={offer} /> : null}
                 <View style={styles.breakdown}>
                   <View style={styles.orderSummaryRow}>
                     <Text style={styles.orderSummaryKey}>
