@@ -302,6 +302,7 @@ public sealed class ViviDbContext : DbContext
             entity.Property(x => x.City).HasMaxLength(80);
             entity.Property(x => x.LanguageCode).HasMaxLength(8);
             entity.Property(x => x.CountryCode).HasMaxLength(2);
+            entity.Property(x => x.AppVersion).HasMaxLength(60);
             entity.Property(x => x.AuthMethod).HasConversion<int>().IsRequired();
             entity.Property(x => x.ShipFullName).HasMaxLength(120);
             entity.Property(x => x.ShipPhone).HasMaxLength(20);

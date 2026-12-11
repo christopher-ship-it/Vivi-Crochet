@@ -60,6 +60,24 @@ public sealed class PreferencesTests
     }
 
     [Fact]
+    public async Task Loading_the_profile_records_the_app_version()
+    {
+        var customer = await CustomerAsync();
+        const string version = "Android 1.0.18 / 2026-12-11";
+        customer.DefaultRequestHeaders.Add("X-Vivi-App", version);
+        var profile = await customer.GetFromJsonAsync<CustomerProfileResponse>("/api/me/profile", AuthTests.Json);
+
+        // An older app sends no header: the last known version must survive.
+        customer.DefaultRequestHeaders.Remove("X-Vivi-App");
+        (await customer.GetAsync("/api/me/profile")).EnsureSuccessStatusCode();
+
+        var admin = _factory.CreateClient();
+        AuthTests.WithToken(admin, await AuthTests.LoginAsync(admin));
+        var all = await admin.GetFromJsonAsync<List<AdminCustomerListItemResponse>>("/api/admin/customers", AuthTests.Json);
+        Assert.Equal(version, all!.Single(c => c.Id == profile!.Id).AppVersion);
+    }
+
+    [Fact]
     public async Task New_customer_has_no_preferences()
     {
         var customer = await CustomerAsync();

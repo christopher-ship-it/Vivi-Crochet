@@ -26,6 +26,8 @@ public sealed class Customer
     public string? LanguageCode { get; set; }
     /// <summary>Country picked on first launch (ISO code: IN or US). Chosen by the user, never inferred.</summary>
     public string? CountryCode { get; set; }
+    /// <summary>Platform, version and code date the app last reported, e.g. "Android 1.0.18 / 2026-12-11". Null for older apps.</summary>
+    public string? AppVersion { get; set; }
     public CustomerAuthMethod AuthMethod { get; set; } = CustomerAuthMethod.PhoneOtp;
     public bool IsActive { get; set; } = true;
 

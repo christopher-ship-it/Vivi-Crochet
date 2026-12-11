@@ -117,6 +117,7 @@ public sealed class AdminCustomersController : ControllerBase
                     ? c.UpdatedAt
                     : (c.User?.UpdatedAt ?? c.UpdatedAt),
                 OrderCount = orderCounts.GetValueOrDefault(c.Id),
+                AppVersion = c.AppVersion,
                 Track = c.AuthMethod == CustomerAuthMethod.EmailPassword ? "International" : "India",
                 Age = c.Age,
                 Country = string.IsNullOrWhiteSpace(c.Country) ? null : c.Country.Trim(),

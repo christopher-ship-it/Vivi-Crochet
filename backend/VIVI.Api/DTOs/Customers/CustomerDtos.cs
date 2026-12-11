@@ -103,6 +103,7 @@ public sealed class AdminCustomerListItemResponse
     public DateTime SignedUpAt { get; set; }
     /// <summary>Approx. last app activity — updated on each OTP sign-in.</summary>
     public DateTime LastActiveAt { get; set; }
+    public string? AppVersion { get; set; }
     public int OrderCount { get; set; }
     /// <summary>Registration path: India (phone OTP) or International (email).</summary>
     public string Track { get; set; } = string.Empty;

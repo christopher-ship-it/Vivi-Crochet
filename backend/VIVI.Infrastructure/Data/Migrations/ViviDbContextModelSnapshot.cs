@@ -440,6 +440,10 @@ namespace VIVI.Infrastructure.Data.Migrations
                     b.Property<int?>("Age")
                         .HasColumnType("int");
 
+                    b.Property<string>("AppVersion")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.Property<int>("AuthMethod")
                         .HasColumnType("int");
 

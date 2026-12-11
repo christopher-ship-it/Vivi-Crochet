@@ -438,6 +438,9 @@ using (var scope = app.Services.CreateScope())
 
                     IF COL_LENGTH('Customers', 'LastWeeklyPushAt') IS NULL
                         ALTER TABLE [Customers] ADD [LastWeeklyPushAt] datetime2 NULL;
+
+                    IF COL_LENGTH('Customers', 'AppVersion') IS NULL
+                        ALTER TABLE [Customers] ADD [AppVersion] nvarchar(60) NULL;
                     """,
                     CancellationToken.None);
 

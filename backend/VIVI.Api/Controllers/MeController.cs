@@ -62,6 +62,14 @@ public sealed class MeController : ControllerBase
     public async Task<ActionResult<CustomerProfileResponse>> GetProfile(CancellationToken cancellationToken)
     {
         var customer = await _customers.ResolveForUserAsync(User.GetUserId(), cancellationToken);
+        // The app loads the profile on every launch, so this is where it reports what it is running.
+        var appVersion = Request.Headers["X-Vivi-App"].ToString().Trim();
+        if (appVersion.Length is > 0 and <= 60 && customer.AppVersion != appVersion)
+        {
+            customer.AppVersion = appVersion;
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+
         return Ok(ToProfileDto(customer));
     }
 
