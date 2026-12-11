@@ -626,6 +626,7 @@ export interface AdminCustomerListItem {
   isActive: boolean;
   signedUpAt: string;
   lastActiveAt: string;
+  appVersion?: string | null;
   orderCount: number;
   track: string;
   age: number | null;

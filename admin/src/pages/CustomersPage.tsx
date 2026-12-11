@@ -75,6 +75,7 @@ export function CustomersPage() {
         { header: 'Orders', width: 9, value: (x) => x.orderCount },
         { header: 'Signed up', width: 20, value: (x) => parseApiDate(x.signedUpAt) },
         { header: 'Last active', width: 20, value: (x) => parseApiDate(x.lastActiveAt) },
+        { header: 'App version', width: 28, value: (x) => x.appVersion },
         { header: 'Status', width: 10, value: (x) => (x.isActive ? 'Active' : 'Inactive') },
       ];
       await downloadExcel('customers', 'Customers', columns, customers);
@@ -175,6 +176,7 @@ export function CustomersPage() {
               <col className="col-orders" />
               <col className="col-date" />
               <col className="col-date" />
+              <col className="col-date" />
               <col className="col-status" />
               <col className="col-actions" />
             </colgroup>
@@ -191,6 +193,7 @@ export function CustomersPage() {
                 <th className="col-orders">Orders</th>
                 <th className="col-date">Signed up</th>
                 <th className="col-date">Last active</th>
+                <th className="col-date">App version</th>
                 <th className="col-status">Status</th>
                 <th className="col-actions" aria-label="Actions" />
               </tr>
@@ -227,6 +230,7 @@ export function CustomersPage() {
                   <td className="col-orders">{customer.orderCount}</td>
                   <td className="col-date">{formatDate(customer.signedUpAt)}</td>
                   <td className="col-date">{formatDate(customer.lastActiveAt)}</td>
+                  <td className="col-date">{customer.appVersion || '—'}</td>
                   <td className="col-status">
                     <span className={`badge ${customer.isActive ? 'badge--published' : 'badge--inactive'}`}>
                       {customer.isActive ? 'Active' : 'Inactive'}
