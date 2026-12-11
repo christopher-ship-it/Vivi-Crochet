@@ -257,7 +257,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (exceedsYarnLimit(otherYarnQuantity(current, lineKey), target.category, quantity)) {
+      // Only block increases: a cart already over the limit must still be reducible.
+      if (quantity > target.quantity && exceedsYarnLimit(otherYarnQuantity(current, lineKey), target.category, quantity)) {
         throw new Error(YARN_LIMIT_MESSAGE);
       }
 

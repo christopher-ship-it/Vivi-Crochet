@@ -1,7 +1,15 @@
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
+import { Platform } from 'react-native';
 import type { ApiError } from '../types';
 import { clearShoppingSession, loadShoppingSession } from '../auth/storage';
 
 const API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:5080').replace(/\/$/, '');
+
+/** Shown in the admin Customers list. The date is when the running code was published (OTA or store build). */
+const APP_VERSION = `${Platform.OS === 'ios' ? 'iOS' : 'Android'} ${Constants.expoConfig?.version ?? '?'} / ${
+  Updates.createdAt?.toISOString().slice(0, 10) ?? 'dev'
+}`;
 
 export class ApiClientError extends Error {
   readonly status: number;
@@ -125,6 +133,7 @@ async function apiRequestOnce<T>(
   }
 
   if (memoryCountry) headers.set('X-Vivi-Country', memoryCountry);
+  headers.set('X-Vivi-App', APP_VERSION);
 
   let usedToken: string | null = null;
   if (auth) {
