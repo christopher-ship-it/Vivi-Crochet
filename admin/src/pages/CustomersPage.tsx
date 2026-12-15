@@ -209,15 +209,14 @@ export function CustomersPage() {
                       </div>
                     ) : null}
                   </td>
-                  <td className="col-name cell-strong">
-                    <div>
+                  <td className="col-name">
+                    <div className="customer-name">
                       <PlatformIcons platforms={customer.platforms} />
-                      {customer.fullName || '—'}
+                      <span className="customer-name__text" title={customer.fullName || undefined}>
+                        {customer.fullName || '—'}
+                      </span>
                     </div>
-                    <div
-                      title={customer.email || undefined}
-                      style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-secondary, #6b6b6b)', overflowWrap: 'anywhere', marginTop: 2 }}
-                    >
+                    <div className="customer-email" title={customer.email || undefined}>
                       {customer.email || '—'}
                     </div>
                   </td>
