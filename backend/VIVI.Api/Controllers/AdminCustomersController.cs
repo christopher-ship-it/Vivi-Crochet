@@ -123,10 +123,18 @@ public sealed class AdminCustomersController : ControllerBase
                 Country = string.IsNullOrWhiteSpace(c.Country) ? null : c.Country.Trim(),
                 State = string.IsNullOrWhiteSpace(c.State) ? null : c.State.Trim(),
                 City = string.IsNullOrWhiteSpace(c.City) ? null : c.City.Trim(),
-                Platforms = platformsByCustomer.GetValueOrDefault(c.Id) ?? Array.Empty<string>(),
+                Platforms = platformsByCustomer.GetValueOrDefault(c.Id) is { Count: > 0 } fromTokens
+                    ? fromTokens
+                    : PlatformFromAppVersion(c.AppVersion),
             };
         }).ToList());
     }
+
+    /// <summary>Fallback for customers without a push token: the app reports "Android 1.0.18 / …" or "iOS 1.0.18 / …".</summary>
+    private static IReadOnlyList<string> PlatformFromAppVersion(string? appVersion) =>
+        appVersion?.StartsWith("iOS", StringComparison.OrdinalIgnoreCase) == true ? new[] { "ios" }
+        : appVersion?.StartsWith("Android", StringComparison.OrdinalIgnoreCase) == true ? new[] { "android" }
+        : Array.Empty<string>();
 
     /// <summary>
     /// Platforms per customer (from registered push tokens), keyed by phone and email, so any admin screen
