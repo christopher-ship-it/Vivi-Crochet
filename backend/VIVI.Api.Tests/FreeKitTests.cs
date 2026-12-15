@@ -91,6 +91,14 @@ public sealed class FreeKitTests
         Assert.Equal(999, order.TotalAmount);
         await PayAsync(customer, order);
 
+        // Product orders in admin lists whatever has physical items.
+        var admin = factory.CreateClient();
+        AuthTests.WithToken(admin, await AuthTests.LoginAsync(admin));
+        var list = await admin.GetFromJsonAsync<List<System.Text.Json.JsonElement>>("/api/admin/orders", AuthTests.Json);
+        var row = list!.Single(o => o.GetProperty("id").GetGuid() == order.OrderId);
+        Assert.True(row.GetProperty("hasPhysicalItems").GetBoolean());
+        Assert.Equal("Confirmed", row.GetProperty("status").GetString());
+
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ViviDbContext>();
         var saved = await db.Orders.Include(o => o.Items).SingleAsync(o => o.Id == order.OrderId);
