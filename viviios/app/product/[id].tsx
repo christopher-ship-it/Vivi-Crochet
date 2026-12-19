@@ -225,7 +225,8 @@ export default function ProductDetailScreen() {
   const lowStock = stock > 0 && stock <= 5;
   const wishlistId = product.parentProductId ?? product.id;
   const wishlisted = isWishlisted(wishlistId);
-  const description = product.description?.trim() ?? '';
+  // An option's own description (what's in this kit) wins over the listing's.
+  const description = selectedVariant?.description?.trim() || product.description?.trim() || '';
   const hasSpecs = Boolean(
     (!isEssentials && display.productCode?.trim()) ||
       product.spec1?.trim() ||

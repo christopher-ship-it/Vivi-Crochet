@@ -140,6 +140,7 @@ export interface ProductVariantSummary {
   productCode?: string | null;
   colourName?: string | null;
   colourHex?: string | null;
+  description?: string | null;
   price: number;
   mrp?: number | null;
   imageUrl?: string | null;

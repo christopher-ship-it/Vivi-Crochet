@@ -1,5 +1,6 @@
 import { apiRequest } from './client';
 import { uploadToBlob } from '../utils/videoUpload';
+import { validateImageFile } from '../utils/format';
 import { renderProductThumb } from '../utils/productImagePrepare';
 import type { Product, ProductImageUploadCompleteRequest, ProductImageUploadUrlRequest, ProductImageUploadUrlResponse, ProductRequest, ProductType } from '../types';
 
@@ -96,5 +97,28 @@ export async function setProductMainImage(id: string, imageId: string): Promise<
 export async function deleteProductImage(id: string, imageId: string): Promise<Product> {
   return apiRequest<Product>(`/api/products/${id}/images/${imageId}`, {
     method: 'DELETE',
+  });
+}
+
+/** Uploads one prepared photo (and its thumbnail) to a product. */
+export async function uploadProductImage(
+  id: string,
+  file: File,
+  setAsMain: boolean,
+  onProgress: Parameters<typeof uploadToBlob>[3] = () => {},
+): Promise<Product> {
+  const check = validateImageFile(file);
+  if (!check.valid) throw new Error(check.error ?? 'Prepared image is invalid');
+  const contentType = check.contentType!;
+  const ticket = await requestProductImageUploadUrl(id, { fileName: file.name, contentType, fileSizeBytes: file.size });
+  const result = await uploadToBlob(ticket.uploadUrl, file, contentType, onProgress);
+  if (!result.success) throw new Error(result.error ?? 'Upload failed');
+  const thumb = await uploadThumb(file, ticket);
+  return completeProductImageUpload(id, {
+    blobPath: ticket.blobPath,
+    fileSizeBytes: file.size,
+    contentType,
+    setAsMain,
+    ...thumb,
   });
 }

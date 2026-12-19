@@ -318,6 +318,7 @@ public static class DtoMapper
                     ProductCode = v.ProductCode,
                     ColourName = v.ColourName,
                     ColourHex = v.ColourHex,
+                    Description = v.Description,
                     Price = v.Price,
                     Mrp = v.Mrp,
                     ImageUrl = image,

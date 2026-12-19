@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  completeProductImageUpload,
   createProduct,
   deleteProduct,
   deleteProductImage,
@@ -9,8 +8,7 @@ import {
   listProductCategories,
   listProducts,
   publishProduct,
-  requestProductImageUploadUrl,
-  uploadThumb,
+  uploadProductImage,
   setProductMainImage,
   unpublishProduct,
   updateProduct,
@@ -20,10 +18,12 @@ import { ApiClientError } from '../api/client';
 import type { Course, Product, ProductImage, ProductRequest, ProductType, ProductVariantSummary } from '../types';
 import { formatFileSize, formatInr, validateImageFile } from '../utils/format';
 import { convertHeicToJpeg, isHeicImage, PRODUCT_IMAGE_EDGE_PX } from '../utils/productImagePrepare';
-import { uploadToBlob, type UploadProgress } from '../utils/videoUpload';
+import { type UploadProgress } from '../utils/videoUpload';
 import { confirmDialog } from '../components/AppDialog';
 import { ProductImageCropModal } from '../components/ProductImageCropModal';
 import { RowActionsMenu } from '../components/RowActionsMenu';
+import { VariantEditor } from '../components/VariantEditor';
+import { toProductRequest } from '../utils/productRequest';
 
 type VariantField = 'price' | 'availableStock';
 
@@ -183,13 +183,9 @@ export function ProductFormPage() {
     file: File;
     resolve: (prepared: File | null) => void;
   } | null>(null);
-  const parentFromQuery = searchParams.get('parent');
-
   const [form, setForm] = useState<ProductFormState>(() => ({
     ...emptyForm,
     productType: initialProductType(searchParams),
-    parentProductId: parentFromQuery,
-    variantOptionName: parentFromQuery ? null : 'Colour',
   }));
   const [categories, setCategories] = useState<string[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -197,7 +193,7 @@ export function ProductFormPage() {
   const [images, setImages] = useState<ProductImage[]>([]);
   const [variants, setVariants] = useState<ProductVariantSummary[]>([]);
   const [parentListing, setParentListing] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(isEdit || Boolean(parentFromQuery));
+  const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<UploadProgress | null>(null);
@@ -206,6 +202,8 @@ export function ProductFormPage() {
   const [busyImageId, setBusyImageId] = useState<string | null>(null);
   const [variantActionId, setVariantActionId] = useState<string | null>(null);
   const [bulkPrice, setBulkPrice] = useState('');
+  /** Open option editor: an existing option, or null for a new one; `key` resets its fields. */
+  const [editor, setEditor] = useState<{ variant: Product | null; key: number } | null>(null);
 
   const isVariant = Boolean(form.parentProductId);
   const isEssentialsParent = form.productType === 'Resell' && !isVariant;
@@ -224,48 +222,6 @@ export function ProductFormPage() {
       .then(setEssentialsCatalog)
       .catch(() => setEssentialsCatalog([]));
   }, []);
-
-  useEffect(() => {
-    if (!parentFromQuery || id) return;
-    let cancelled = false;
-    async function loadParent() {
-      setLoading(true);
-      try {
-        const parent = await getProduct(parentFromQuery!);
-        if (cancelled) return;
-        setParentListing(parent);
-        setForm((f) => ({
-          ...f,
-          name: parent.name,
-          category: parent.category,
-          description: parent.description ?? '',
-          ballWeight: parent.ballWeight ?? '',
-          yarnLength: parent.yarnLength ?? '',
-          crochetHookSize: parent.crochetHookSize ?? '',
-          fibreBlend: parent.fibreBlend ?? '',
-          yarnWeight: parent.yarnWeight ?? '',
-          needleSize: parent.needleSize ?? '',
-          productType: parent.productType ?? 'Resell',
-          parentProductId: parent.id,
-          variantOptionName: null,
-          price: parent.variants?.[0]?.price ?? '',
-          availableStock: '',
-          productCode: '',
-          colourName: '',
-          colourHex: '',
-          sortOrder: parent.variants?.length ?? 0,
-        }));
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof ApiClientError ? err.message : 'Failed to load parent product.');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void loadParent();
-    return () => { cancelled = true; };
-  }, [parentFromQuery, id]);
 
   useEffect(() => {
     if (!id) return;
@@ -336,7 +292,7 @@ export function ProductFormPage() {
       return;
     }
     if (isVariant && !form.colourName?.trim()) {
-      setError('Enter a colour / option name for this variant.');
+      setError('Enter a name for this option.');
       return;
     }
     setSaving(true);
@@ -394,37 +350,11 @@ export function ProductFormPage() {
 
   async function handleVariantFieldSave(variant: ProductVariantSummary, field: VariantField, value: number) {
     try {
-      const p = await getProduct(variant.id);
-      const payload: ProductRequest = {
-        name: p.name,
-        productCode: p.productCode ?? null,
-        category: p.category,
-        description: p.description ?? null,
-        price: p.price,
-        mrp: p.mrp ?? null,
-        spec1: p.spec1 ?? null,
-        spec2: p.spec2 ?? null,
-        ballWeight: p.ballWeight ?? null,
-        yarnLength: p.yarnLength ?? null,
-        crochetHookSize: p.crochetHookSize ?? null,
-        fibreBlend: p.fibreBlend ?? null,
-        yarnWeight: p.yarnWeight ?? null,
-        needleSize: p.needleSize ?? null,
-        colourName: p.colourName ?? null,
-        colourHex: p.colourHex ?? null,
-        parentProductId: p.parentProductId ?? null,
-        variantOptionName: p.variantOptionName ?? null,
-        courseId: p.courseId ?? null,
-        sortOrder: p.sortOrder,
-        productType: p.productType ?? 'Resell',
-        availableStock: p.availableStock ?? 0,
-        recommendedEssentialIds: (p.recommendedEssentials ?? []).map((e) => e.id),
-        [field]: value,
-      };
+      const payload: ProductRequest = { ...toProductRequest(await getProduct(variant.id)), [field]: value };
       await updateProduct(variant.id, payload);
       await reloadVariants();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Could not update variant.');
+      setError(err instanceof ApiClientError ? err.message : 'Could not update the option.');
       throw err;
     }
   }
@@ -432,10 +362,10 @@ export function ProductFormPage() {
   async function handleApplyPriceToAll() {
     const price = Number(bulkPrice);
     if (bulkPrice.trim() === '' || !Number.isFinite(price) || price < 0) {
-      setError('Enter a valid price (₹) to apply to all variants.');
+      setError('Enter a valid price (₹) to apply to all options.');
       return;
     }
-    if (!await confirmDialog(`Set the price of all ${variants.length} variants to ${formatInr(price)}?`)) return;
+    if (!await confirmDialog(`Set the price of all ${variants.length} options to ${formatInr(price)}?`)) return;
     setVariantActionId('all');
     setError(null);
     try {
@@ -457,35 +387,46 @@ export function ProductFormPage() {
       else await publishProduct(variant.id);
       await reloadVariants();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Could not update variant status.');
+      setError(err instanceof ApiClientError ? err.message : 'Could not update the option status.');
     } finally {
       setVariantActionId(null);
     }
   }
 
   async function handleVariantDelete(variant: ProductVariantSummary) {
-    if (!await confirmDialog(`Delete variant "${variant.colourName ?? variant.productCode ?? variant.id}"?`)) return;
+    if (!await confirmDialog(`Delete option "${variant.colourName ?? variant.productCode ?? variant.id}"?`)) return;
+    setEditor(null);
     setVariantActionId(variant.id);
     try {
       await deleteProduct(variant.id);
       await reloadVariants();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Could not delete variant.');
+      setError(err instanceof ApiClientError ? err.message : 'Could not delete the option.');
     } finally {
       setVariantActionId(null);
     }
   }
 
   async function handleDeleteAllVariants() {
-    if (!await confirmDialog(`Delete all ${variants.length} variants? This cannot be undone.`)) return;
+    if (!await confirmDialog(`Delete all ${variants.length} options? This cannot be undone.`)) return;
+    setEditor(null);
     setVariantActionId('all');
     try {
       for (const variant of variants) await deleteProduct(variant.id);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Could not delete all variants.');
+      setError(err instanceof ApiClientError ? err.message : 'Could not delete all options.');
     } finally {
       await reloadVariants();
       setVariantActionId(null);
+    }
+  }
+
+  async function openVariantEditor(variantId: string | null) {
+    setError(null);
+    try {
+      setEditor({ variant: variantId ? await getProduct(variantId) : null, key: Date.now() });
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not open this option.');
     }
   }
 
@@ -509,41 +450,8 @@ export function ProductFormPage() {
   }
 
   async function uploadPrepared(prepared: File, setAsMain: boolean): Promise<ProductImage[]> {
-    const preparedValidation = validateImageFile(prepared);
-    if (!preparedValidation.valid) {
-      throw new Error(preparedValidation.error ?? 'Prepared image is invalid');
-    }
-
     setUploadProgress({ loaded: 0, total: prepared.size, percent: 0 });
-
-    const ticket = await requestProductImageUploadUrl(id!, {
-      fileName: prepared.name,
-      contentType: preparedValidation.contentType!,
-      fileSizeBytes: prepared.size,
-    });
-
-    const uploadResult = await uploadToBlob(
-      ticket.uploadUrl,
-      prepared,
-      preparedValidation.contentType!,
-      setUploadProgress,
-    );
-
-    if (!uploadResult.success) {
-      throw new Error(uploadResult.error ?? 'Upload failed');
-    }
-
-    const thumb = await uploadThumb(prepared, ticket);
-
-    const product = await completeProductImageUpload(id!, {
-      blobPath: ticket.blobPath,
-      fileSizeBytes: prepared.size,
-      contentType: preparedValidation.contentType!,
-      setAsMain,
-      ...thumb,
-    });
-
-    return imagesFromProduct(product);
+    return imagesFromProduct(await uploadProductImage(id!, prepared, setAsMain, setUploadProgress));
   }
 
   /** Re-frame an existing photo: crop it again, upload the result, then drop the old one. */
@@ -746,14 +654,15 @@ export function ProductFormPage() {
           </div>
           {isEssentialsParent ? (
             <div className="form-field span-2">
-              <label htmlFor="variantOptionName">Variant option label</label>
+              <label htmlFor="variantOptionName">What customers choose</label>
               <input
                 id="variantOptionName"
                 maxLength={40}
-                placeholder="e.g. Colour"
+                placeholder="e.g. Colour, Kit, Size"
                 value={form.variantOptionName ?? 'Colour'}
                 onChange={(e) => setForm((f) => ({ ...f, variantOptionName: e.target.value }))}
               />
+              {isEdit ? <a className="form-hint" href="#options">Add or edit options ↓</a> : null}
             </div>
           ) : null}
 
@@ -831,7 +740,7 @@ export function ProductFormPage() {
           ) : (
             <div className="form-field span-6">
               <div className="alert alert--info">
-                Price, stock, product code and colour are managed on each variant below.
+                Price, stock and product code are set on each option below.
               </div>
             </div>
           )}
@@ -1062,14 +971,14 @@ export function ProductFormPage() {
       </form>
 
       {isEdit && id && isEssentialsParent ? (
-        <section className="card">
+        <section className="card" id="options">
           <div className="card__header">
             <div>
               <h2 className="card__title">
-                {form.variantOptionName || 'Colour'} variants
+                {form.variantOptionName || 'Colour'} options
               </h2>
               <p className="card__subtitle">
-                Each row is a sellable SKU (own code, price, stock, photo). Shoppers pick one on the product page.
+                Customers pick one on the product page. Each has its own price, stock, photo and description.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -1080,17 +989,17 @@ export function ProductFormPage() {
                   disabled={variantActionId !== null}
                   onClick={() => void handleDeleteAllVariants()}
                 >
-                  Delete all variants
+                  Delete all options
                 </button>
               ) : null}
-              <Link to={`/products/new?type=Resell&parent=${id}`} className="btn btn--primary btn--sm">
-                + Add variant
-              </Link>
+              <button type="button" className="btn btn--primary btn--sm" onClick={() => void openVariantEditor(null)}>
+                + Add option
+              </button>
             </div>
           </div>
           {variants.length > 0 ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '0 0 12px' }}>
-              <label htmlFor="bulkPrice" style={{ fontWeight: 600 }}>Price for all variants (₹)</label>
+              <label htmlFor="bulkPrice" style={{ fontWeight: 600 }}>Price for all options (₹)</label>
               <input
                 id="bulkPrice"
                 type="number"
@@ -1114,7 +1023,10 @@ export function ProductFormPage() {
             </div>
           ) : null}
           {variants.length === 0 ? (
-            <p className="form-hint">No variants yet. Add colours such as Red (DIS039), Black (DIS014).</p>
+            <p className="form-hint">
+              No options yet. Add one for each choice customers can buy, such as Beginner Kit and Starter Kit.
+              Your current price and stock are filled into the first one.
+            </p>
           ) : (
             <div className="table-wrap">
               <table className="data-table">
@@ -1182,7 +1094,7 @@ export function ProductFormPage() {
                             label={`Actions for ${variant.colourName ?? 'variant'}`}
                             disabled={variantActionId !== null}
                             items={[
-                              { id: 'edit', label: 'Edit', to: `/products/${variant.id}/edit` },
+                              { id: 'edit', label: 'Edit', onClick: () => void openVariantEditor(variant.id) },
                               {
                                 id: 'publish',
                                 label: variant.status === 'Published' ? 'Unpublish' : 'Publish',
@@ -1204,6 +1116,22 @@ export function ProductFormPage() {
               </table>
             </div>
           )}
+          {editor ? (
+            <VariantEditor
+              key={editor.key}
+              parentId={id}
+              optionLabel={form.variantOptionName?.trim() || 'Colour'}
+              variant={editor.variant}
+              parentDescription={form.description ?? ''}
+              defaults={hasVariants ? {} : { price: form.price, mrp: form.mrp, stock: form.availableStock }}
+              sortOrder={Math.max(-1, ...variants.map((v) => v.sortOrder)) + 1}
+              onSaved={async (addAnother) => {
+                await reloadVariants();
+                setEditor(addAnother ? { variant: null, key: Date.now() } : null);
+              }}
+              onCancel={() => { setEditor(null); void reloadVariants(); }}
+            />
+          ) : null}
         </section>
       ) : null}
 
