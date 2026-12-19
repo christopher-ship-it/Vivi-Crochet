@@ -111,6 +111,40 @@ public sealed class FreeKitTests
     }
 
     [Fact]
+    public async Task An_option_of_a_listing_can_be_the_free_kit()
+    {
+        await using var factory = new ApiFactory();
+        var listingId = await SetUpKitAsync(factory);
+        var admin = factory.CreateClient();
+        AuthTests.WithToken(admin, await AuthTests.LoginAsync(admin));
+        var created = await admin.PostAsJsonAsync("/api/products", new
+        {
+            name = "Beginner kit",
+            category = "Tools",
+            price = 199,
+            productType = "Resell",
+            availableStock = 5,
+            parentProductId = listingId,
+            colourName = "Basic"
+        });
+        created.EnsureSuccessStatusCode();
+        var option = await created.Content.ReadFromJsonAsync<ProductResponse>(AuthTests.Json);
+        (await admin.PostAsync($"/api/products/{option!.Id}/publish", null)).EnsureSuccessStatusCode();
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ViviDbContext>();
+            (await db.LaunchOfferCounters.SingleAsync(c => c.CourseId == DatabaseSeeder.Catalog.BundleId)).FreeKitProductId = option.Id;
+            await db.SaveChangesAsync();
+        }
+
+        var shown = await factory.CreateClient()
+            .GetFromJsonAsync<VIVI.Api.DTOs.Offers.FoundingMembershipOfferResponse>("/api/offers/founding-membership", AuthTests.Json);
+        Assert.Equal("Beginner kit · Basic", shown!.FreeKitName);
+        Assert.Equal(199, shown.FreeKitPrice);
+    }
+
+    [Fact]
     public async Task Bundle_without_address_still_sells_but_without_the_kit()
     {
         await using var factory = new ApiFactory();

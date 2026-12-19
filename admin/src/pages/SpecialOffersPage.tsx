@@ -101,7 +101,14 @@ export function SpecialOffersPage() {
         setOffers(offers);
         setOffer(first);
         setForm(first ? toForm(first) : null);
-        setKitProducts(products.filter((p) => p.status === 'Published' && !p.variantCount));
+        // A listing with options is offered one option at a time: the free kit can't be "choose later".
+        setKitProducts(products
+          .filter((p) => p.status === 'Published')
+          .flatMap((p) => p.variants?.length
+            ? p.variants
+              .filter((v) => v.status === 'Published')
+              .map((v) => ({ ...p, id: v.id, name: `${p.name} · ${v.colourName}`, availableStock: v.availableStock }))
+            : [p]));
         setBundles(courses.filter((c) => c.type === 'Bundle'));
         setViralProjects(courses.filter((c) => c.type === 'ProjectCourse' && c.status === 'Published'));
       } catch (err) {

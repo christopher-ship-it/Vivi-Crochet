@@ -35,7 +35,8 @@ public static class OffersMapper
             EndedBadgeText = offer.EndedBadgeText,
             // A chosen kit that is sold out takes its caption down with it.
             FreeKitText = offer.FreeKitProductId is not null && freeKit is null ? null : offer.FreeKitText,
-            FreeKitName = freeKit?.Name,
+            // An option of a listing carries the listing's name, so the option is added to tell them apart.
+            FreeKitName = freeKit?.Parent is { } listing ? $"{listing.Name} · {freeKit.ColourName}" : freeKit?.Name,
             FreeKitImageUrl = freeKitImageUrl,
             FreeKitPrice = freeKit?.Price,
             IsActive = offer.IsActive,

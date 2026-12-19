@@ -137,7 +137,7 @@ public sealed class OffersController : ControllerBase
         {
             try
             {
-                freeKitImage = await ProductImageResolver.ResolveAsync(freeKit.ImageUrl, _blob, cancellationToken);
+                freeKitImage = await ProductImageResolver.ResolveAsync(freeKit.ImageUrl ?? freeKit.Parent?.ImageUrl, _blob, cancellationToken);
             }
             catch (Exception ex)
             {
