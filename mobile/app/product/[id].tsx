@@ -49,7 +49,7 @@ const SCREEN_HEIGHT = Dimensions.get('window').height;
 /** Compact product gallery so title, price, and CTAs stay closer to first view. */
 const GALLERY_HEIGHT = Math.round(SCREEN_WIDTH * 0.6);
 /** Inset so product photos aren’t edge-cropped / feel zoomed. */
-const IMAGE_SIZE = Math.round(Math.min(SCREEN_WIDTH, GALLERY_HEIGHT) * 0.88);
+const IMAGE_SIZE = Math.round(Math.min(SCREEN_WIDTH, GALLERY_HEIGHT) * 0.96);
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -1015,7 +1015,7 @@ function createStyles(fonts: UiFonts) {
   },
   root: {
     flex: 1,
-    backgroundColor: colors.shopCanvas,
+    backgroundColor: colors.white,
   },
   headerBar: {
     backgroundColor: colors.white,
@@ -1069,7 +1069,7 @@ function createStyles(fonts: UiFonts) {
   },
   scroll: {
     flex: 1,
-    backgroundColor: colors.shopCanvas,
+    backgroundColor: colors.white,
   },
   gallery: {
     position: 'relative',
@@ -1172,7 +1172,7 @@ function createStyles(fonts: UiFonts) {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
-    backgroundColor: colors.shopCanvas,
+    backgroundColor: colors.white,
   },
   bodyCompact: {
     paddingTop: spacing.sm,
