@@ -499,7 +499,8 @@ export default function ShopScreen() {
     };
   }, [showingChooser, market.canOrderProducts]);
 
-  const kit = useMemo(() => findBeginnerKit(essentials), [essentials]);
+  // The card opens the product page, so a kit with options can show here (the cart can't add one directly).
+  const kit = useMemo(() => findBeginnerKit(essentials.map((p) => ({ ...p, variantCount: 0 }))), [essentials]);
   // One card per yarn product (any product in a category with "yarn" in its name), built from the
   // real products, so a newly added yarn shows up on the landing page by itself.
   const yarnCards = useMemo(
