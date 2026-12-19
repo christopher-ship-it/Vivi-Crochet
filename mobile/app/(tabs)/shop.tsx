@@ -507,7 +507,7 @@ export default function ShopScreen() {
           name: p.name,
           price: p.price,
           mrp: p.mrp ?? null,
-          imageUrl: (p.imageUrl ?? '').trim() || null,
+          imageUrl: (p.thumbUrl || p.imageUrl || '').trim() || null,
           colours: p.variantCount ?? p.variants?.length ?? 0,
         })),
     [essentials],
@@ -833,7 +833,7 @@ export default function ShopScreen() {
                       onPress: () => router.push(`/product/${kit.id}`),
                       photo: kit.imageUrl ? (
                         <AppImage
-                          uri={kit.imageUrl}
+                          uri={kit.thumbUrl ?? kit.imageUrl}
                           // No zoom: the kit photo is full of product up to its edges.
                           style={styles.kitThumbImage}
                           contentFit="contain"
@@ -1100,7 +1100,7 @@ export default function ShopScreen() {
                     {variant.colourHex ? (
                       <View style={[StyleSheet.absoluteFill, { backgroundColor: variant.colourHex }]} />
                     ) : variant.imageUrl ? (
-                      <AppImage uri={variant.imageUrl} style={styles.kitThumbImage} contentFit="cover" />
+                      <AppImage uri={variant.thumbUrl ?? variant.imageUrl} style={styles.kitThumbImage} contentFit="cover" />
                     ) : null}
                   </View>
                   <Text style={styles.yarnSheetName} numberOfLines={1}>{variant.colourName ?? '—'}</Text>

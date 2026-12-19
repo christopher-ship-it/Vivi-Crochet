@@ -214,7 +214,7 @@ export function ProductCard({
                 accessibilityLabel={v.colourName ?? v.productCode ?? 'Shade'}
               >
                 {!v.colourHex && v.imageUrl ? (
-                  <AppImage uri={v.imageUrl} style={styles.swatchImage} contentFit="cover" />
+                  <AppImage uri={v.thumbUrl ?? v.imageUrl} style={styles.swatchImage} contentFit="cover" />
                 ) : null}
               </Pressable>
             );

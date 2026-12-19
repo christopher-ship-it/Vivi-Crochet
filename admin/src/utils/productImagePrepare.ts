@@ -10,8 +10,8 @@ export const PRODUCT_IMAGE_MIME = 'image/jpeg';
 export const PRODUCT_IMAGE_EXT = '.jpg';
 
 /** PNG/WebP sources may have transparency; JPEG can't store it (it turns black). */
-const ALPHA_IMAGE_MIME = 'image/png';
-const ALPHA_IMAGE_EXT = '.png';
+// WebP keeps see-through areas at a fraction of a PNG's size.
+const ALPHA_IMAGE_MIME = 'image/webp';
 
 export function keepsTransparency(file: File): boolean {
   return /^image\/(png|webp)$/i.test(file.type) || /\.(png|webp)$/i.test(file.name);
@@ -32,7 +32,7 @@ export const DEFAULT_PRODUCT_IMAGE_VIEW: ProductImageView = { zoom: 1, offsetX: 
 
 /**
  * Draws the photo into a {@link PRODUCT_IMAGE_EDGE_PX} square using the chosen view.
- * Output is PNG when the photo has transparency or leaves an empty margin (kept see-through,
+ * Output is WebP when the photo has transparency or leaves an empty margin (kept see-through,
  * so the app's own backdrop shows); otherwise JPEG.
  */
 export async function renderProductImage(
@@ -75,19 +75,21 @@ export async function renderProductImage(
       return canvas;
     };
 
-    // PNG keeps the margin (and any transparent background) see-through, so the app's
+    // WebP keeps the margin (and any transparent background) see-through, so the app's
     // own backdrop shows instead of a white box. JPEG can't do that.
     const wantsAlpha = keepsTransparency(file) || hasMargin;
     let mime = wantsAlpha ? ALPHA_IMAGE_MIME : PRODUCT_IMAGE_MIME;
     let blob = await canvasToBlob(draw(!wantsAlpha), mime, 0.88);
 
     // Uploads are capped at 5 MB: a big opaque photo falls back to JPEG with a white margin.
-    if (mime === ALPHA_IMAGE_MIME && !keepsTransparency(file) && blob.size > MAX_IMAGE_BYTES * 0.95) {
+    if (wantsAlpha && !keepsTransparency(file) && blob.size > MAX_IMAGE_BYTES * 0.95) {
       mime = PRODUCT_IMAGE_MIME;
       blob = await canvasToBlob(draw(true), mime, 0.88);
     }
 
-    const ext = mime === ALPHA_IMAGE_MIME ? ALPHA_IMAGE_EXT : PRODUCT_IMAGE_EXT;
+    // Browsers that can't encode WebP hand back a PNG, so the name follows what was really made.
+    mime = blob.type;
+    const ext = mime === 'image/webp' ? '.webp' : mime === 'image/png' ? '.png' : PRODUCT_IMAGE_EXT;
     const baseName = file.name.replace(/\.[^.]+$/, '') || 'product';
     const safeBase = baseName.replace(/[^\w.-]+/g, '-').replace(/^\.+/, '') || 'product';
     return new File([blob], `${safeBase}${ext}`, {

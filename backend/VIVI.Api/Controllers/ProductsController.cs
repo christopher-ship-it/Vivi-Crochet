@@ -114,6 +114,7 @@ public sealed class ProductsController : ControllerBase
             .Include(p => p.Images)
             .Include(p => p.Course!)
             .Include(p => p.Variants)
+            .ThenInclude(v => v.Images)
             .AsSplitQuery()
             .OrderBy(p => p.SortOrder)
             .ThenBy(p => p.Name)
@@ -813,12 +814,18 @@ public sealed class ProductsController : ControllerBase
     private static string? NullIfBlank(string? value)
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>One query for all variants' images; the tracked variants get them through relationship fix-up.</summary>
+    /// <summary>One query for all variants' images. Assigned by hand: untracked variants get no relationship fix-up.</summary>
     private async Task LoadImagesForAsync(IEnumerable<Product> variants, CancellationToken cancellationToken)
     {
         var ids = variants.Select(v => v.Id).ToArray();
-        if (ids.Length > 0)
-            await _db.ProductImages.Where(i => ids.Contains(i.ProductId)).LoadAsync(cancellationToken);
+        if (ids.Length == 0)
+            return;
+
+        var images = await _db.ProductImages.AsNoTracking()
+            .Where(i => ids.Contains(i.ProductId))
+            .ToListAsync(cancellationToken);
+        foreach (var variant in variants)
+            variant.Images = images.Where(i => i.ProductId == variant.Id).ToList();
     }
 
     private async Task LoadVariantGraphAsync(Product product, CancellationToken cancellationToken)

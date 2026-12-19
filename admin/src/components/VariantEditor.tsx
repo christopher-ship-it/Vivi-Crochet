@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { createProduct, getProduct, publishProduct, unpublishProduct, updateProduct, uploadProductImage } from '../api/products';
 import { ApiClientError } from '../api/client';
 import type { Product, ProductRequest } from '../types';
@@ -44,6 +44,15 @@ export function VariantEditor(props: Props) {
   const [savedId, setSavedId] = useState(variant?.id ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photo) return setPreview(null);
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+  const shown = preview ?? variant?.imageUrl;
 
   async function pickPhoto(original: File | undefined) {
     if (!original) return;
@@ -151,6 +160,7 @@ export function VariantEditor(props: Props) {
           </div>
           <div className="form-field span-6">
             <label htmlFor="optionPhoto">{variant?.imageUrl ? 'Replace photo' : 'Photo'}</label>
+            {shown ? <img src={shown} alt={`Photo of ${name || 'this option'}`} width={120} height={120} style={{ objectFit: 'contain', display: 'block', marginBottom: 8 }} /> : null}
             <input id="optionPhoto" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
             {photo ? <span className="form-hint">Photo ready. It uploads when you save.</span> : null}
           </div>

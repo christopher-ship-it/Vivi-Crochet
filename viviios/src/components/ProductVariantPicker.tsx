@@ -207,7 +207,7 @@ function ShadeThumb({
   style: object;
   styles: ReturnType<typeof createStyles>;
 }) {
-  if (variant.imageUrl) return <AppImage uri={variant.imageUrl} style={style} contentFit="cover" />;
+  if (variant.imageUrl) return <AppImage uri={variant.thumbUrl ?? variant.imageUrl} style={style} contentFit="cover" />;
   return (
     <View style={[style, styles.thumbFallback, variant.colourHex ? { backgroundColor: variant.colourHex } : null]}>
       {!variant.colourHex ? (
