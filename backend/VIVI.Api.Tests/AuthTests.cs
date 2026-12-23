@@ -268,6 +268,27 @@ public sealed class AuthTests : IClassFixture<ApiFactory>
             m => m.To.Equals(email, StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task Second_customer_login_signs_out_the_first_device()
+    {
+        var first = await LoginCustomerAsync(_factory.CreateClient(), "9222222201");
+        Assert.Equal(HttpStatusCode.OK, (await first.GetAsync("/api/me/profile")).StatusCode);
+
+        var second = await LoginCustomerAsync(_factory.CreateClient(), "9222222201");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await first.GetAsync("/api/me/profile")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await second.GetAsync("/api/me/profile")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_can_stay_signed_in_on_two_devices()
+    {
+        var first = WithToken(_factory.CreateClient(), await LoginAsync(_client));
+        await LoginAsync(_client);
+
+        Assert.Equal(HttpStatusCode.OK, (await first.GetAsync("/api/admin/customers")).StatusCode);
+    }
+
     internal static async Task<string> LoginAsync(HttpClient client)
     {
         var response = await client.PostAsJsonAsync("/api/auth/login", new

@@ -10,6 +10,8 @@ public sealed class AdminUser
     public string Name { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.Admin;
     public bool IsActive { get; set; } = true;
+    /// <summary>Bumped on each customer sign-in so only the newest device's token is accepted.</summary>
+    public int SessionVersion { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

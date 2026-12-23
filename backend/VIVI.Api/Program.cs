@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VIVI.Core.Enums;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Resend;
@@ -270,6 +271,24 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = System.Security.Claims.ClaimTypes.NameIdentifier,
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+        // One device per customer: a later sign-in makes older tokens invalid. Admin and staff are not limited.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                if (!principal.IsInRole(nameof(UserRole.Customer))) return;
+
+                // Tokens issued before this check have no "sv" and count as 0, so nobody is signed out on deploy.
+                _ = int.TryParse(principal.FindFirst("sv")?.Value, out var version);
+                var db = context.HttpContext.RequestServices.GetRequiredService<ViviDbContext>();
+                var current = Guid.TryParse(principal.FindFirst("sub")?.Value, out var userId)
+                    && await db.AdminUsers.AnyAsync(
+                        u => u.Id == userId && u.SessionVersion == version,
+                        context.HttpContext.RequestAborted);
+                if (!current) context.Fail("Signed in on another device.");
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -441,6 +460,10 @@ using (var scope = app.Services.CreateScope())
 
                     IF COL_LENGTH('Customers', 'AppVersion') IS NULL
                         ALTER TABLE [Customers] ADD [AppVersion] nvarchar(60) NULL;
+
+                    IF COL_LENGTH('AdminUsers', 'SessionVersion') IS NULL
+                        ALTER TABLE [AdminUsers] ADD [SessionVersion] int NOT NULL
+                            CONSTRAINT [DF_AdminUsers_SessionVersion] DEFAULT (0);
 
                     IF COL_LENGTH('Orders', 'AdminCancelledRefundedAt') IS NULL
                         ALTER TABLE [Orders] ADD [AdminCancelledRefundedAt] datetime2 NULL;

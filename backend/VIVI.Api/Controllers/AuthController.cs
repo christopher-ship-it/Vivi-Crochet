@@ -119,7 +119,7 @@ public sealed class AuthController : ControllerBase
             string.IsNullOrWhiteSpace(request.Name) ? null : request.Name.Trim(),
             cancellationToken);
 
-        var token = _jwt.CreateAccessToken(user);
+        var token = await StartCustomerSessionAsync(user, cancellationToken);
         return Ok(new LoginResponse
         {
             AccessToken = token.AccessToken,
@@ -220,7 +220,7 @@ public sealed class AuthController : ControllerBase
             || customer.Age is null or <= 0
             || string.IsNullOrWhiteSpace(customer.State)
             || string.IsNullOrWhiteSpace(customer.City);
-        var token = _jwt.CreateAccessToken(user);
+        var token = await StartCustomerSessionAsync(user, cancellationToken);
         return Ok(new LoginResponse
         {
             AccessToken = token.AccessToken,
@@ -249,7 +249,7 @@ public sealed class AuthController : ControllerBase
             cancellationToken);
 
         var customer = await _db.Customers.SingleAsync(c => c.UserId == user.Id, cancellationToken);
-        var token = _jwt.CreateAccessToken(user);
+        var token = await StartCustomerSessionAsync(user, cancellationToken);
         return Ok(new LoginResponse
         {
             AccessToken = token.AccessToken,
@@ -269,7 +269,7 @@ public sealed class AuthController : ControllerBase
         CancellationToken cancellationToken)
     {
         var user = await _customers.LoginWithEmailAsync(request.Email, request.Password, cancellationToken);
-        var token = _jwt.CreateAccessToken(user);
+        var token = await StartCustomerSessionAsync(user, cancellationToken);
         return Ok(new LoginResponse
         {
             AccessToken = token.AccessToken,
@@ -392,6 +392,17 @@ public sealed class AuthController : ControllerBase
         await _db.SaveChangesAsync(cancellationToken);
         await _customers.ResetPasswordWithEmailAsync(email, request.NewPassword, cancellationToken);
         return NoContent();
+    }
+
+    /// <summary>Signs out every other device of this customer, then issues the token for this one.</summary>
+    private async Task<JwtTokenResult> StartCustomerSessionAsync(AdminUser user, CancellationToken cancellationToken)
+    {
+        user.SessionVersion++;
+        // The old device must also stop receiving this account's notifications.
+        _db.DevicePushTokens.RemoveRange(
+            await _db.DevicePushTokens.Where(t => t.Customer.UserId == user.Id).ToListAsync(cancellationToken));
+        await _db.SaveChangesAsync(cancellationToken);
+        return _jwt.CreateAccessToken(user);
     }
 
     private static string HashResetCode(string code) =>
