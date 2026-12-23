@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { cancelAndRefundOrder, deleteAdminOrder, getAdminOrder, updateOrderDeliveryDate, updateOrderStatus } from '../api/orders';
+import { cancelAndRefundOrder, cancelledRefundedPrompt, deleteAdminOrder, getAdminOrder, setCancelledRefunded, updateOrderDeliveryDate, updateOrderStatus } from '../api/orders';
 import { ApiClientError } from '../api/client';
 import type { AdminOrderDetail, OrderStatus } from '../types';
 import { formatDate, formatDay, formatMoney, parseApiDate } from '../utils/format';
@@ -179,6 +179,19 @@ The full amount is refunded through Razorpay to the original payment method, pro
     }
   }
 
+  async function handleMark() {
+    if (!id || !order) return;
+    const marked = !order.cancelledRefunded;
+    if (!(await confirmDialog(cancelledRefundedPrompt(order.orderNumber, marked)))) return;
+
+    setError(null);
+    try {
+      setOrder(await setCancelledRefunded(id, marked));
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not update the order.');
+    }
+  }
+
   async function handleDelete() {
     if (!id || !order) return;
     const ok = await confirmDialog(
@@ -233,6 +246,7 @@ The full amount is refunded through Razorpay to the original payment method, pro
             <span className={`badge badge--${statusTone(order.status)}`}>
               {STATUS_LABELS[order.status] ?? order.status}
             </span>
+            {order.cancelledRefunded ? <span className="badge badge--cancelled">Cancelled &amp; refunded</span> : null}
             {order.paymentStatus ? (
               <span className={`badge badge--${statusTone(order.paymentStatus)}`}>
                 {order.paymentStatus}
@@ -253,6 +267,11 @@ The full amount is refunded through Razorpay to the original payment method, pro
               onClick={() => void handleCancelRefund()}
             >
               {refunding ? 'Refunding…' : 'Cancel & refund'}
+            </button>
+          )}
+          {hasPhysicalItems && order.paidAt && order.status !== 'Cancelled' && (
+            <button type="button" className="btn btn--secondary btn--sm" disabled={deleting || refunding} onClick={() => void handleMark()}>
+              {order.cancelledRefunded ? 'Remove cancelled mark' : 'Mark cancelled & refunded'}
             </button>
           )}
           <button

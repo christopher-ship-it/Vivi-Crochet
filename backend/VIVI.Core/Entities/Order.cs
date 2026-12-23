@@ -21,6 +21,8 @@ public sealed class Order
     public DateTime? ConfirmedAt { get; set; }
     /// <summary>True after product stock was deducted for this paid order (idempotent fulfillment).</summary>
     public bool InventoryDeducted { get; set; }
+    /// <summary>Admin-only note that the order was cancelled and refunded by hand. Never shown to the customer.</summary>
+    public DateTime? AdminCancelledRefundedAt { get; set; }
 
     public string? ShipFullName { get; set; }
     public string? ShipPhone { get; set; }

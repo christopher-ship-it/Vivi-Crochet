@@ -149,6 +149,28 @@ public sealed class AdminOrdersController : ControllerBase
     }
 
     /// <summary>
+    /// Admin-only "cancelled &amp; refunded" note. Moves no money and leaves status, stock and the customer's view alone.
+    /// </summary>
+    [HttpPut("{id:guid}/cancelled-refunded")]
+    [ProducesResponseType(typeof(AdminOrderDetailResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<AdminOrderDetailResponse>> SetCancelledRefunded(
+        Guid id,
+        [FromBody] SetCancelledRefundedRequest request,
+        CancellationToken cancellationToken)
+    {
+        var order = await LoadAdminOrderAsync(id, cancellationToken, tracking: true);
+        if (!order.Items.Any(i => i.ItemType == OrderItemType.Product) || order.PaidAt == null)
+            throw ViviException.Conflict("NOT_A_PAID_PRODUCT_ORDER", "Only paid product orders can be marked.");
+
+        if (request.Marked != (order.AdminCancelledRefundedAt != null))
+        {
+            order.AdminCancelledRefundedAt = request.Marked ? DateTime.UtcNow : null;
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        return Ok(order.ToAdminDetail(_delivery));
+    }
+
+    /// <summary>
     /// Refunds a paid order in full through Razorpay, marks it Cancelled, restores product stock
     /// and removes the course access it granted.
     /// </summary>

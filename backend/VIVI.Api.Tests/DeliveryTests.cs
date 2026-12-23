@@ -238,6 +238,32 @@ public sealed class DeliveryTests
     }
 
     [Fact]
+    public async Task Cancelled_refunded_mark_is_admin_only()
+    {
+        var (customer, orderId) = await PlacePhysicalOrderAsync("Coimbatore", ProductType.Handmade);
+        var admin = _factory.CreateClient();
+        AuthTests.WithToken(admin, await AuthTests.LoginAsync(admin));
+
+        Task<HttpResponseMessage> MarkAsync(bool marked)
+            => admin.PutAsJsonAsync($"/api/admin/orders/{orderId}/cancelled-refunded", new { marked });
+
+        Assert.Equal(HttpStatusCode.Conflict, (await MarkAsync(true)).StatusCode); // unpaid
+        await PayAsync(customer, orderId);
+
+        var response = await MarkAsync(true);
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<AdminOrderDetailResponse>(AuthTests.Json);
+        Assert.True(body!.CancelledRefunded);
+        Assert.Equal(OrderStatus.Confirmed, body.Status);
+        var customerJson = await customer.GetStringAsync($"/api/orders/{orderId}");
+        Assert.DoesNotContain("cancelledRefunded", customerJson, StringComparison.OrdinalIgnoreCase);
+
+        var removed = await MarkAsync(false);
+        removed.EnsureSuccessStatusCode();
+        Assert.False((await removed.Content.ReadFromJsonAsync<AdminOrderDetailResponse>(AuthTests.Json))!.CancelledRefunded);
+    }
+
+    [Fact]
     public async Task Admin_can_revert_physical_order_status_one_step()
     {
         var (customer, orderId) = await PlacePhysicalOrderAsync("Coimbatore", ProductType.Handmade);

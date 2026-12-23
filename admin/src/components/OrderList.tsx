@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { deleteAdminOrder, listAdminOrders, updateOrderStatus } from '../api/orders';
+import { cancelledRefundedPrompt, deleteAdminOrder, listAdminOrders, setCancelledRefunded, updateOrderStatus } from '../api/orders';
 import { ApiClientError } from '../api/client';
 import type { AdminOrderListItem, OrderStatus } from '../types';
 import { formatMoney, parseApiDate } from '../utils/format';
@@ -25,18 +25,23 @@ type StatusFilter = 'all' | 'completed' | 'pending' | 'cancelled';
 const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
   { id: 'completed', label: 'Completed (paid)' },
   { id: 'pending', label: 'Pending payment' },
-  { id: 'cancelled', label: 'Cancelled' },
+  { id: 'cancelled', label: 'Cancelled / refunded' },
   { id: 'all', label: 'All orders' },
 ];
 
 function matchesStatus(o: AdminOrderListItem, f: StatusFilter): boolean {
   const paid = o.paymentStatus === 'Captured' || o.paymentStatus === 'Refunded';
   switch (f) {
-    case 'completed': return paid && o.status !== 'Cancelled';
+    case 'completed': return paid && o.status !== 'Cancelled' && !o.cancelledRefunded;
     case 'pending': return o.status === 'PendingPayment';
-    case 'cancelled': return o.status === 'Cancelled';
+    case 'cancelled': return o.status === 'Cancelled' || !!o.cancelledRefunded;
     default: return true;
   }
+}
+
+function statusText(o: AdminOrderListItem): string {
+  if (o.cancelledRefunded) return 'Cancelled & refunded';
+  return o.status === 'Shipped' ? 'Dispatched' : o.status === 'InProduction' ? 'In production' : o.status;
 }
 
 /** Picking a date on an empty datetime field makes the browser use the current time; use 5 PM instead. */
@@ -127,8 +132,8 @@ const COLUMNS: ColumnDef[] = [
   {
     id: 'status', label: 'Status', width: 160,
     render: (o) => (
-      <span className={`badge badge--${o.status.toLowerCase()}`}>
-        {o.status === 'Shipped' ? 'Dispatched' : o.status === 'InProduction' ? 'In production' : o.status}
+      <span className={`badge badge--${o.cancelledRefunded ? 'cancelled' : o.status.toLowerCase()}`}>
+        {statusText(o)}
       </span>
     ),
   },
@@ -159,7 +164,7 @@ const EXCEL_VALUE: Record<string, (o: AdminOrderListItem) => string | number | n
   amount: (o) => o.totalAmount,
   shipping: (o) => (o.hasPhysicalItems ? (o.shippingAmount ?? 0) : null),
   payment: (o) => o.paymentStatus ?? null,
-  status: (o) => (o.status === 'Shipped' ? 'Dispatched' : o.status === 'InProduction' ? 'In production' : o.status),
+  status: statusText,
   delivery: (o) =>
     o.hasPhysicalItems
       ? o.deliveryDateOverridden
@@ -308,6 +313,33 @@ export function OrderList({
     } finally {
       setStatusUpdatingId(null);
     }
+  }
+
+  async function handleMark(order: AdminOrderListItem) {
+    const marked = !order.cancelledRefunded;
+    if (!(await confirmDialog(cancelledRefundedPrompt(order.orderNumber, marked)))) return;
+
+    setStatusUpdatingId(order.id);
+    setError(null);
+    try {
+      const updated = await setCancelledRefunded(order.id, marked);
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, cancelledRefunded: updated.cancelledRefunded } : o)));
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not update the order.');
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  }
+
+  function markMenuItems(order: AdminOrderListItem) {
+    const paid = order.paymentStatus === 'Captured' || order.paymentStatus === 'Refunded';
+    if (!order.hasPhysicalItems || !paid || order.status === 'Cancelled') return [];
+    return [{
+      id: 'cancelled-refunded',
+      label: order.cancelledRefunded ? 'Remove cancelled mark' : 'Mark cancelled & refunded',
+      disabled: statusUpdatingId === order.id,
+      onClick: () => void handleMark(order),
+    }];
   }
 
   function statusMenuItems(order: AdminOrderListItem) {
@@ -522,6 +554,7 @@ export function OrderList({
                         items={[
                           { id: 'view', label: 'View order', to: `/orders/${order.id}` },
                           ...statusMenuItems(order),
+                          ...markMenuItems(order),
                           {
                             id: 'delete',
                             label: deletingId === order.id ? 'Deleting…' : 'Delete order',

@@ -170,6 +170,7 @@ public sealed class AdminOrderListItemResponse
     public bool HasPhysicalItems { get; set; }
     public bool HasCourseItems { get; set; }
     public bool HasLiveItems { get; set; }
+    public bool CancelledRefunded { get; set; }
     public bool DeliveryDateOverridden { get; set; }
     public string? DeliveryLabel { get; set; }
 }
@@ -192,6 +193,7 @@ public sealed class AdminOrderDetailResponse : OrderResponse
     public string CustomerName { get; set; } = string.Empty;
     public string CustomerPhone { get; set; } = string.Empty;
     public string CustomerEmail { get; set; } = string.Empty;
+    public bool CancelledRefunded { get; set; }
     public string? OverrideReason { get; set; }
     public DateTime? OverriddenAt { get; set; }
     public string? OverriddenByName { get; set; }
@@ -203,6 +205,11 @@ public sealed class UpdateDeliveryDateRequest
     public DateTime DeliveryDateFrom { get; set; }
     public DateTime? DeliveryDateTo { get; set; }
     public string? Reason { get; set; }
+}
+
+public sealed class SetCancelledRefundedRequest
+{
+    public bool Marked { get; set; }
 }
 
 public sealed class UpdateOrderStatusRequest

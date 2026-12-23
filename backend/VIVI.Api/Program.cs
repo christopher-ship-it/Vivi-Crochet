@@ -427,7 +427,7 @@ using (var scope = app.Services.CreateScope())
 
         if (!app.Environment.IsEnvironment("Testing"))
         {
-            // Must run first: EF Customer mapping expects these columns on every Customer load
+            // Must run first: EF mappings expect these columns on every Customer and Order load
             // (orders, customers, support, push). If missing → 500 "unexpected error".
             try
             {
@@ -441,6 +441,9 @@ using (var scope = app.Services.CreateScope())
 
                     IF COL_LENGTH('Customers', 'AppVersion') IS NULL
                         ALTER TABLE [Customers] ADD [AppVersion] nvarchar(60) NULL;
+
+                    IF COL_LENGTH('Orders', 'AdminCancelledRefundedAt') IS NULL
+                        ALTER TABLE [Orders] ADD [AdminCancelledRefundedAt] datetime2 NULL;
                     """,
                     CancellationToken.None);
 
@@ -471,7 +474,7 @@ using (var scope = app.Services.CreateScope())
                     END
                     """,
                     CancellationToken.None);
-                logger.LogInformation("Customer push/phone columns verified.");
+                logger.LogInformation("Customer push/phone and order mark columns verified.");
             }
             catch (Exception customerSchemaEx)
             {

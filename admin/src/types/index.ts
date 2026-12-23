@@ -382,6 +382,8 @@ export interface AdminOrderListItem {
   hasPhysicalItems: boolean;
   hasCourseItems?: boolean;
   hasLiveItems?: boolean;
+  /** Admin-only mark; the customer never sees it. */
+  cancelledRefunded?: boolean;
   deliveryDateOverridden: boolean;
   deliveryLabel?: string | null;
 }
@@ -453,6 +455,7 @@ export interface AdminOrderDetail {
   customerName: string;
   customerPhone: string;
   customerEmail: string;
+  cancelledRefunded?: boolean;
   overrideReason?: string | null;
   overriddenAt?: string | null;
   overriddenByName?: string | null;

@@ -33,6 +33,20 @@ export async function updateOrderStatus(
   });
 }
 
+export function cancelledRefundedPrompt(orderNumber: string, marked: boolean): string {
+  return marked
+    ? `Are you sure you want to mark order ${orderNumber} as cancelled & refunded?\n\nThis only records it here. It does not refund any money: do that in Razorpay.`
+    : `Are you sure you want to remove the cancelled & refunded mark from order ${orderNumber}?`;
+}
+
+/** Admin-only note; no refund is made and the customer sees no change. */
+export async function setCancelledRefunded(id: string, marked: boolean): Promise<AdminOrderDetail> {
+  return apiRequest<AdminOrderDetail>(`/api/admin/orders/${id}/cancelled-refunded`, {
+    method: 'PUT',
+    body: JSON.stringify({ marked }),
+  });
+}
+
 export async function deleteAdminOrder(id: string): Promise<void> {
   await apiRequest<void>(`/api/admin/orders/${id}`, { method: 'DELETE' });
 }
